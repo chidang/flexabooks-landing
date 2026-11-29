@@ -6,6 +6,7 @@ import v01 from '../assets/video/v01.jpg';
 import v02 from '../assets/video/v02.jpg';
 import v03 from '../assets/video/v03.jpg';
 import v04 from '../assets/video/v04.jpg';
+import v05 from '../assets/video/v05.jpg';
 import v06 from '../assets/video/v06.jpg';
 import v07 from '../assets/video/v07.jpg';
 import v08 from '../assets/video/v08.jpg';
@@ -43,6 +44,8 @@ export const VIDEO_GROUPS: { id: string; title: string; lead: string; videos: Vi
     videos: [
       { id: 'QIIAUeqiD20', title: 'Nhập hóa đơn mua vào: tệp XML và AI đọc PDF, ảnh', duration: '2:58', poster: v04,
         summary: 'Nhập hàng loạt hóa đơn XML, chụp hóa đơn giấy để trợ lý điền sẵn, đối chiếu rồi hạch toán.' },
+      { id: '2j6BdMJCbvs', title: 'Sao kê ngân hàng: nhập tệp Excel, hạch toán, đối soát', duration: '3:24', poster: v05,
+        summary: 'Nhập sao kê Excel của bất kỳ ngân hàng nào, trợ lý ghép cột; hạch toán từng dòng, gắn chứng từ có sẵn rồi đối soát.' },
       { id: 'Ser0Z6mNBe4', title: 'Giao cho trợ lý AI lập chứng từ nháp cả tháng', duration: '3:26', poster: v06,
         summary: 'Trợ lý lập nháp từ sao kê và hóa đơn; kế toán duyệt trên hàng đợi rồi ghi sổ hàng loạt.' },
       { id: 'p1Oosca_oqk', title: 'Thu tiền khách, trả tiền nhà cung cấp và đối trừ công nợ', duration: '2:31', poster: v07,
