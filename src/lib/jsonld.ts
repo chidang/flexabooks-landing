@@ -17,7 +17,7 @@ export function softwareJsonLd(site: URL) {
       price: p.pricePerYear,
       priceCurrency: 'VND',
       priceSpecification: { '@type': 'UnitPriceSpecification', price: p.pricePerYear, priceCurrency: 'VND', unitText: 'năm', valueAddedTaxIncluded: false },
-      url: new URL('/bang-gia', site).toString(),
+      url: new URL('/bang-gia/', site).toString(),
     })),
   };
 }

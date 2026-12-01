@@ -191,7 +191,7 @@ const migrate = [
       <VideoIntro id="Um53YVgebdI" title="FlexaBooks: Phần mềm kế toán có trợ lý AI cho doanh nghiệp nhỏ" poster={videoPoster} duration="1:41" />
     </div>
     <p data-reveal class="mt-6 text-center">
-      <a href="/video-huong-dan" class="font-semibold text-brand-600 hover:underline dark:text-brand-300">Xem 10 video hướng dẫn từng việc</a>
+      <a href="/video-huong-dan/" class="font-semibold text-brand-600 hover:underline dark:text-brand-300">Xem 10 video hướng dẫn từng việc</a>
     </p>
   </Section>
 
@@ -199,7 +199,7 @@ const migrate = [
   <Section eyebrow="Bạn là ai" title="Một phần mềm, bốn cách dùng" lead="Chọn đúng loại hình để thấy đúng sổ, đúng mẫu báo cáo ngay từ ngày đầu.">
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {segments.map((s, i) => (
-        <a href={`/bang-gia#${s.plan}`} data-reveal style={`--d:${i * 100}ms`} class="lift group flex flex-col rounded-2xl border border-line bg-surface p-6 transition hover:border-brand-500">
+        <a href={`/bang-gia/#${s.plan}`} data-reveal style={`--d:${i * 100}ms`} class="lift group flex flex-col rounded-2xl border border-line bg-surface p-6 transition hover:border-brand-500">
           <h3 class="text-lg font-bold text-ink">{s.title}</h3>
           <p class="mt-2 flex-1 leading-relaxed text-ink-soft">{s.body}</p>
           <p class="mt-5 text-sm font-semibold text-brand-600 dark:text-brand-300">{s.plan === 'ke-toan-dich-vu' ? 'Xem giá' : `Gói ${s.planName}`} <span class="inline-block transition group-hover:translate-x-1">→</span></p>
@@ -364,7 +364,7 @@ const migrate = [
   <Section id="dich-vu" eyebrow="Dịch vụ" title="Cần làm khác đi? Chúng tôi làm theo yêu cầu" lead="Chỉnh mẫu và cách tính theo công ty bạn, thêm chức năng riêng, nối với phần mềm đang dùng. Khảo sát và báo giá miễn phí.">
     <div class="grid gap-5 md:grid-cols-3">
       {SERVICES.map((s, i) => (
-        <a href={`/dich-vu#${s.id}`} data-reveal style={`--d:${i * 120}ms`} class="lift group rounded-2xl border border-line bg-surface p-6">
+        <a href={`/dich-vu/#${s.id}`} data-reveal style={`--d:${i * 120}ms`} class="lift group rounded-2xl border border-line bg-surface p-6">
           <p class="font-semibold text-ink">{s.title}</p>
           <p class="mt-1.5 text-sm leading-relaxed text-ink-soft">{s.lead}</p>
           <ul class="mt-4 space-y-1.5 text-sm text-ink-soft">
