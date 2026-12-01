@@ -1,0 +1,195 @@
+---
+// Trang cho đối tác: công ty dịch vụ kế toán, đại lý thuế (giá theo SERVICE_FIRM_TIERS) và trung tâm đào tạo.
+// Chỉ dùng giá, ưu đãi đã có trong pricing.ts; điều khoản đối tác chưa chốt (hoa hồng, tài khoản học viên) thì mời liên hệ.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/Section.astro';
+import { PLANS, REFERRAL_MONTHS, SERVICE_FIRM, SERVICE_FIRM_TIERS, TRIAL_DAYS, formatVnd, tierLabel } from '../data/pricing';
+import { SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY, ZALO_CHAT_URL, registerUrl } from '../lib/contact';
+
+const business = PLANS.find((p) => p.id === 'doanh-nghiep')!;
+const tierFor = (n: number) => SERVICE_FIRM_TIERS.find((t) => n >= t.from && (t.to === null || n <= t.to));
+const examples = [5, 10, 20, 50].map((n) => {
+  const t = tierFor(n)!;
+  return { n, each: t.pricePerYear, total: t.pricePerYear * n, saved: (business.pricePerYear - t.pricePerYear) * n };
+});
+const lowest = SERVICE_FIRM_TIERS[SERVICE_FIRM_TIERS.length - 1].pricePerYear;
+
+const firmPoints = [
+  { t: 'Một tài khoản, mọi công ty', b: 'Trang Công ty của tôi liệt kê các công ty bạn giữ sổ. Tìm theo tên hoặc mã số thuế, bấm một lần là sang công ty khác.' },
+  { t: 'Số liệu tách riêng', b: 'Mỗi công ty có sổ, danh mục, báo cáo riêng. Thanh trên cùng luôn ghi tên và mã số thuế của công ty đang mở.' },
+  { t: 'Phân quyền từng nơi', b: 'Nhân viên của bạn là kế toán trưởng ở công ty này, chỉ được xem ở công ty khác. Chủ doanh nghiệp cũng vào xem được số của mình.' },
+  { t: 'Trợ lý AI phụ việc', b: 'Đọc hóa đơn PDF, ảnh; ghép sao kê; lập chứng từ nháp theo cách hạch toán quen của từng nhà cung cấp. Kế toán xem lại rồi mới ghi sổ.' },
+  { t: 'Đủ loại hình khách', b: 'Hộ kinh doanh (TT152/2025), doanh nghiệp siêu nhỏ (TT58/2026), doanh nghiệp theo TT133 hoặc TT99 trên cùng một phần mềm.' },
+  { t: 'Không cài đặt', b: 'Chạy trên trình duyệt. Nhân viên làm ở văn phòng hay ở nhà đều vào cùng một dữ liệu.' },
+];
+
+const schoolPoints = [
+  { t: 'Phần mềm cho giờ thực hành', b: 'Học viên tập lập chứng từ, ghi sổ, lên báo cáo trên phần mềm theo thông tư hiện hành.' },
+  { t: 'Bài học có sẵn', b: 'Loạt video "Kế toán cho người mới bắt đầu" và "Sổ tay hạch toán" cùng các bài Kiến thức đi từ chứng từ, Nợ Có tới báo cáo tài chính.' },
+  { t: 'Trao đổi theo lớp', b: 'Cho chúng tôi biết số học viên và thời gian khóa học để thống nhất cách cấp tài khoản.' },
+];
+
+const steps = [
+  { t: `Dùng thử ${TRIAL_DAYS} ngày`, b: 'Mở tài khoản, tạo vài công ty khách để làm thử. Không cần thẻ.' },
+  { t: 'Báo số công ty', b: 'Nhắn Zalo hoặc gọi, cho biết số công ty và loại hình. Chúng tôi gửi báo giá theo bậc.' },
+  { t: 'Chuyển dữ liệu', b: 'Hướng dẫn xuất số dư, sổ nhật ký chung từ phần mềm cũ và kiểm tra cùng bạn khi nhập.' },
+  { t: 'Hướng dẫn 1:1', b: 'Trong 30 ngày đầu sau khi mua, hẹn lịch làm cùng nhân viên của bạn qua chia sẻ màn hình.' },
+];
+
+const faq = [
+  { q: 'Khách của tôi có cần tự mua gói không?', a: 'Không. Bạn mua cho mọi công ty bạn giữ sổ trong cùng một đơn, giá mỗi công ty tính theo tổng số công ty của đơn.' },
+  { q: 'Giữa năm có thêm khách thì sao?', a: 'Công ty thêm vào tính theo số tháng còn lại của năm. Đủ số công ty của bậc sau thì cả đơn sang giá bậc sau từ kỳ gia hạn.' },
+  { q: 'Khách làm sản xuất, xây lắp thì dùng gói nào?', a: `Công ty đó dùng gói Chuyên nghiệp, giảm ${SERVICE_FIRM.proPercent}% giá gói cho đơn của kế toán dịch vụ.` },
+  { q: 'Có cộng với ưu đãi giảm giá năm đầu không?', a: 'Không. Giảm giá năm đầu không cộng với giá kế toán dịch vụ cho cùng một công ty. Chi tiết ở trang Điều kiện ưu đãi.' },
+  { q: 'Giới thiệu khách tự mua thì được gì?', a: `Khách bạn giới thiệu mua gói lần đầu thì mỗi bên được cộng ${REFERRAL_MONTHS} tháng vào hạn dùng, không giới hạn số lần giới thiệu.` },
+];
+---
+<BaseLayout
+  title="Đối tác: kế toán dịch vụ, đào tạo"
+  description={`FlexaBooks cho công ty dịch vụ kế toán, đại lý thuế: một tài khoản giữ sổ nhiều công ty, từ ${SERVICE_FIRM.fromCompany} công ty giá chỉ từ ${formatVnd(lowest)} mỗi công ty một năm. Trung tâm đào tạo kế toán liên hệ để dùng cho lớp học.`}
+>
+  <section class="px-4 pb-6 pt-14 sm:pt-20">
+    <div data-reveal class="mx-auto max-w-3xl text-center">
+      <p class="text-sm font-semibold uppercase tracking-wider text-accent">Đối tác</p>
+      <h1 class="mt-2 text-3xl font-bold tracking-tight text-ink sm:text-4xl">Cho đơn vị giữ sổ nhiều công ty</h1>
+      <p class="mt-4 text-base leading-relaxed text-ink-soft sm:text-lg">
+        Công ty dịch vụ kế toán, đại lý thuế làm mọi khách trên một tài khoản FlexaBooks. Từ {SERVICE_FIRM.fromCompany} công ty,
+        mỗi công ty chỉ từ {formatVnd(lowest)} một năm, đủ tính năng gói Doanh nghiệp.
+      </p>
+      <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href={registerUrl('ke-toan-dich-vu', 'doi-tac-hero')} data-cta="doi-tac-hero" class="flex h-12 items-center justify-center rounded-xl bg-brand-500 px-6 font-semibold text-white transition hover:bg-brand-600">Dùng thử {TRIAL_DAYS} ngày</a>
+        <a href={ZALO_CHAT_URL} target="_blank" rel="noopener" data-cta="doi-tac-hero-zalo" class="flex h-12 items-center justify-center rounded-xl border border-line px-6 font-semibold text-ink transition hover:bg-surface">Nhắn Zalo để nhận báo giá</a>
+      </div>
+    </div>
+  </section>
+
+  <Section id="ke-toan-dich-vu" eyebrow="Kế toán dịch vụ" title="Giá theo tổng số công ty của đơn" lead={`Giá mỗi công ty, mỗi năm, chưa gồm thuế GTGT. Mua lẻ một công ty gói Doanh nghiệp là ${formatVnd(business.pricePerYear)}.`} class="bg-surface">
+    <div class="mx-auto grid max-w-3xl gap-4 sm:grid-cols-3">
+      {SERVICE_FIRM_TIERS.map((t, i) => (
+        <div class="lift rounded-2xl border border-line bg-canvas p-6 text-center" data-reveal style={`--d:${i * 80}ms`}>
+          <p class="text-sm font-semibold text-muted">{tierLabel(t)}</p>
+          <p class="mt-2 text-2xl font-extrabold text-ink">{formatVnd(t.pricePerYear)}</p>
+          <p class="mt-1 text-sm text-muted">mỗi công ty, mỗi năm</p>
+        </div>
+      ))}
+    </div>
+
+    <div data-reveal class="mx-auto mt-10 max-w-3xl rounded-2xl border border-line bg-canvas p-6">
+      <label for="so-cong-ty" class="font-semibold text-ink">Bạn giữ sổ bao nhiêu công ty?</label>
+      <div class="mt-3 flex flex-wrap items-center gap-3">
+        <input id="so-cong-ty" type="number" inputmode="numeric" min={SERVICE_FIRM.fromCompany} max="999" value={examples[2].n}
+          class="h-11 w-28 rounded-lg border border-line bg-surface px-3 text-lg font-semibold text-ink focus:border-brand-500 focus:outline-none" />
+        <span class="text-ink-soft">công ty</span>
+      </div>
+      <p id="ket-qua" class="mt-4 leading-relaxed text-ink-soft" aria-live="polite">
+        {examples[2].n} công ty: {formatVnd(examples[2].each)} mỗi công ty, tổng {formatVnd(examples[2].total)} một năm.
+      </p>
+    </div>
+
+    <div class="-mx-4 mt-8 overflow-x-auto px-4">
+      <table class="mx-auto w-full min-w-[32rem] max-w-3xl border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-line text-left">
+            <th class="py-3 pr-4 font-semibold text-muted" scope="col">Số công ty</th>
+            <th class="px-3 py-3 text-right font-semibold text-muted" scope="col">Mỗi công ty</th>
+            <th class="px-3 py-3 text-right font-semibold text-muted" scope="col">Tổng một năm</th>
+            <th class="py-3 pl-3 text-right font-semibold text-muted" scope="col">Ít hơn mua lẻ</th>
+          </tr>
+        </thead>
+        <tbody>
+          {examples.map((e) => (
+            <tr class="border-b border-line">
+              <th class="py-3 pr-4 text-left font-medium text-ink" scope="row">{e.n} công ty</th>
+              <td class="px-3 py-3 text-right text-ink-soft">{formatVnd(e.each)}</td>
+              <td class="px-3 py-3 text-right font-semibold text-ink">{formatVnd(e.total)}</td>
+              <td class="py-3 pl-3 text-right text-accent">{formatVnd(e.saved)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <ul class="mx-auto mt-8 max-w-3xl space-y-2 text-sm text-ink-soft">
+      <li class="flex gap-2"><span class="text-accent">✓</span>Mỗi công ty dùng đủ tính năng gói Doanh nghiệp, kể cả hộ kinh doanh và doanh nghiệp siêu nhỏ.</li>
+      <li class="flex gap-2"><span class="text-accent">✓</span>Công ty có sản xuất, công trình cần gói Chuyên nghiệp thì giảm {SERVICE_FIRM.proPercent}% giá gói đó.</li>
+      <li class="flex gap-2"><span class="text-accent">✓</span>Không phí khởi tạo, không giới hạn số chứng từ. Điều kiện đầy đủ ở <a class="font-semibold text-brand-600 hover:underline dark:text-brand-300" href="/dieu-kien-uu-dai">Điều kiện ưu đãi</a>.</li>
+    </ul>
+  </Section>
+
+  <Section eyebrow="Phần mềm" title="Làm nhiều khách mà không lẫn sổ">
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {firmPoints.map((p, i) => (
+        <div data-reveal style={`--d:${(i % 3) * 80}ms`} class="lift rounded-2xl border border-line bg-surface p-6">
+          <p class="font-semibold text-ink">{p.t}</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-ink-soft">{p.b}</p>
+        </div>
+      ))}
+    </div>
+  </Section>
+
+  <Section eyebrow="Bắt đầu" title="Bốn bước để chuyển cả văn phòng sang" class="bg-surface">
+    <ol class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {steps.map((m, i) => (
+        <li data-reveal style={`--d:${i * 100}ms`} class="lift rounded-2xl border border-line bg-canvas p-6">
+          <span class="grid h-9 w-9 place-items-center rounded-full bg-brand-500 font-bold text-white">{i + 1}</span>
+          <p class="mt-4 font-semibold text-ink">{m.t}</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-ink-soft">{m.b}</p>
+        </li>
+      ))}
+    </ol>
+  </Section>
+
+  <Section id="dao-tao" eyebrow="Đào tạo" title="Trung tâm đào tạo, trường dạy kế toán" lead="Học viên quen tay trên phần mềm thật trước khi đi làm.">
+    <div class="grid gap-5 sm:grid-cols-3">
+      {schoolPoints.map((p, i) => (
+        <div data-reveal style={`--d:${i * 80}ms`} class="lift rounded-2xl border border-line bg-surface p-6">
+          <p class="font-semibold text-ink">{p.t}</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-ink-soft">{p.b}</p>
+        </div>
+      ))}
+    </div>
+    <p class="mt-8 text-center text-ink-soft">
+      Xem các bài ở <a class="font-semibold text-brand-600 hover:underline dark:text-brand-300" href="/kien-thuc/">Kiến thức kế toán</a>.
+    </p>
+  </Section>
+
+  <Section id="cau-hoi" eyebrow="Hỏi đáp" title="Câu hỏi của kế toán dịch vụ" class="bg-surface">
+    <div data-reveal class="mx-auto max-w-3xl divide-y divide-line rounded-2xl border border-line bg-canvas">
+      {faq.map((f) => (
+        <details class="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-ink">
+            {f.q}
+            <svg viewBox="0 0 24 24" class="h-5 w-5 flex-none text-muted transition group-open:rotate-45" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          </summary>
+          <p class="mt-3 leading-relaxed text-ink-soft">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </Section>
+
+  <section class="px-4 py-16 sm:py-20">
+    <div data-reveal="zoom" class="mx-auto max-w-4xl rounded-3xl bg-brand-600 px-6 py-12 text-center text-white sm:px-12">
+      <h2 class="text-2xl font-bold sm:text-3xl">Gửi số công ty, nhận báo giá</h2>
+      <p class="mx-auto mt-3 max-w-xl text-brand-100">Cho chúng tôi biết bạn giữ sổ bao nhiêu công ty và loại hình nào. Trung tâm đào tạo cho biết số học viên, thời gian khóa học.</p>
+      <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href={ZALO_CHAT_URL} target="_blank" rel="noopener" data-cta="doi-tac-footer-zalo" class="flex h-12 items-center justify-center rounded-xl bg-white px-6 font-semibold text-brand-700 transition hover:bg-brand-50">Nhắn Zalo</a>
+        <a href={`tel:${SUPPORT_PHONE}`} data-cta="doi-tac-footer-phone" class="flex h-12 items-center justify-center rounded-xl border border-white/40 px-6 font-semibold text-white transition hover:bg-white/10">Gọi {SUPPORT_PHONE_DISPLAY}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ tiers: SERVICE_FIRM_TIERS, single: business.pricePerYear, min: SERVICE_FIRM.fromCompany }}>
+  const input = document.getElementById('so-cong-ty');
+  const out = document.getElementById('ket-qua');
+  const vnd = (n) => n.toLocaleString('vi-VN') + 'đ';
+  function update() {
+    const n = Math.floor(Number(input.value));
+    if (!n || n < 1) { out.textContent = 'Nhập số công ty.'; return; }
+    if (n < min) { out.textContent = `Dưới ${min} công ty thì mua lẻ: ${vnd(single)} mỗi công ty, tổng ${vnd(single * n)} một năm.`; return; }
+    const t = tiers.find((x) => n >= x.from && (x.to === null || n <= x.to));
+    out.textContent = `${n} công ty: ${vnd(t.pricePerYear)} mỗi công ty, tổng ${vnd(t.pricePerYear * n)} một năm, ít hơn mua lẻ ${vnd((single - t.pricePerYear) * n)}.`;
+  }
+  input.addEventListener('input', update);
+  update();
+</script>
