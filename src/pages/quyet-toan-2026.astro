@@ -1,0 +1,167 @@
+---
+// Trang mùa quyết toán năm 2026: lịch hạn, việc cuối năm, điểm mới khi quyết toán TNCN, bài và video, công cụ, ưu đãi.
+// Hạn nộp theo NĐ 252/2026 Điều 10 (doc/tax-source/ của repo app); quyết toán TNCN theo NĐ 253/2026 và Luật 109/2025
+// (tóm tắt ở doc/tax-source/README.md). Văn bản không ghi hạn thì trang không ghi ngày (ví dụ báo cáo tài chính).
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/Section.astro';
+import { EPISODES, posterOf, seriesOf } from '../data/kien-thuc';
+import { DEPENDENT_DEDUCTION, SELF_DEDUCTION } from '../data/luong';
+import { EARLY_BIRD, TRIAL_DAYS } from '../data/pricing';
+import { ZALO_CHAT_URL, registerUrl } from '../lib/contact';
+
+const DEADLINE = '2027-03-31';
+
+const deadlines = [
+  { date: '20/01/2027', what: 'Tờ khai thuế GTGT tháng 12/2026', who: 'Doanh nghiệp khai thuế GTGT theo tháng', cite: 'NĐ 252/2026 Điều 10 khoản 2' },
+  { date: '31/01/2027', what: 'Tờ khai quý 4/2026: thuế GTGT theo quý, thuế TNCN đã khấu trừ (05/KK-TNCN)', who: 'Doanh nghiệp khai quý; tổ chức trả tiền lương', cite: 'NĐ 252/2026 Điều 10 khoản 3' },
+  { date: '31/03/2027', what: 'Quyết toán thuế TNDN và quyết toán thuế TNCN của tổ chức trả thu nhập (05/QTT-TNCN)', who: 'Doanh nghiệp có năm tài chính theo năm dương lịch', cite: 'NĐ 252/2026 Điều 10 khoản 5 điểm a', main: true },
+  { date: '30/04/2027', what: 'Cá nhân có thu nhập từ tiền lương tự quyết toán thuế TNCN', who: 'Người lao động không ủy quyền cho công ty', cite: 'NĐ 252/2026 Điều 10 khoản 5 điểm c' },
+];
+
+const steps = [
+  { t: 'Kiểm kê', b: 'Đếm tiền mặt, hàng tồn kho, tài sản cố định, công cụ dụng cụ; lập biên bản, xử lý chênh lệch.', ep: 'nm13' },
+  { t: 'Đối chiếu', b: 'Sao kê ngân hàng, công nợ khách hàng và nhà cung cấp, số thuế đã nộp với cơ quan thuế.', ep: 'nm12' },
+  { t: 'Bút toán cuối năm', b: 'Khấu hao, phân bổ, trích trước, chênh lệch tỷ giá, rồi kết chuyển doanh thu, chi phí và xác định lãi lỗ.', ep: 'ht09' },
+  { t: 'Báo cáo tài chính', b: 'Bảng cân đối, kết quả kinh doanh, lưu chuyển tiền tệ, thuyết minh. Số liệu tờ khai TNDN lấy từ đây.', ep: 'nm06' },
+  { t: 'Quyết toán thuế', b: 'Tờ khai quyết toán TNDN, quyết toán TNCN cho người lao động ủy quyền, chứng từ khấu trừ cho người tự quyết toán.', ep: 'ht08' },
+];
+
+const pitPoints = [
+  { t: 'Biểu thuế năm 5 bậc', b: 'Đến 120 triệu 5%; trên 120 đến 360 triệu 10%; trên 360 đến 720 triệu 20%; trên 720 đến 1.200 triệu 30%; trên 1.200 triệu 35%.' },
+  { t: `Giảm trừ bản thân đủ 12 tháng`, b: `Quyết toán được trừ đủ ${((SELF_DEDUCTION * 12) / 1_000_000).toLocaleString('vi-VN')} triệu đồng một năm dù trong năm chưa trừ hoặc trừ chưa đủ. Người phụ thuộc ${(DEPENDENT_DEDUCTION / 1_000_000).toLocaleString('vi-VN')} triệu một tháng, tính theo tháng; đăng ký trước 31/12 của năm tính thuế.` },
+  { t: 'Ai được ủy quyền cho công ty', b: 'Người có một nguồn lương theo hợp đồng từ 3 tháng tại một nơi và đang làm ở đó lúc quyết toán, kể cả chưa đủ 12 tháng. Có thêm thu nhập nơi khác bình quân không quá 15 triệu một tháng đã khấu trừ 10% vẫn ủy quyền được.' },
+  { t: 'Ai phải tự quyết toán', b: 'Người đề nghị giảm thuế, hoặc muốn trừ thêm khoản chi y tế, giáo dục theo quy định mới, thì tự quyết toán, không ủy quyền.' },
+  { t: 'Chênh lệch nhỏ', b: 'Số thuế phải nộp thêm sau quyết toán từ 50.000 đồng trở xuống được miễn. Số nộp thừa từ 50.000 đồng trở xuống không hoàn mà bù trừ vào kỳ sau.' },
+  { t: 'Nửa đầu năm theo quy định cũ', b: 'Thuế năm 2026 đã khai theo quy định cũ trước 01/7/2026 không khai lại theo tháng, quý; phần chênh lệch điều chỉnh khi quyết toán năm 2026.' },
+  { t: 'Một chứng từ khấu trừ một năm', b: 'Người có hợp đồng từ 3 tháng chỉ cần một chứng từ khấu trừ thuế TNCN cho cả năm. Người đã ủy quyền quyết toán thì không lập.' },
+];
+
+const readIds = ['nm08', 'ht09', 't01', 'ht08', 'nm18', 'nm19', 'ht04', 'nm15', 'nm06'];
+const reads = readIds.map((id) => EPISODES.find((e) => e.id === id)).filter((e) => !!e);
+const epSlug = (id: string) => EPISODES.find((e) => e.id === id)?.slug;
+---
+<BaseLayout
+  title="Quyết toán năm 2026"
+  description="Lịch hạn quyết toán năm 2026 theo Nghị định 252/2026, 5 việc cuối năm trước khi khóa sổ, điểm mới khi quyết toán thuế TNCN theo Luật 109/2025, bài và video hướng dẫn, công cụ tính lương."
+>
+  <section class="px-4 pb-6 pt-14 sm:pt-20">
+    <div data-reveal class="mx-auto max-w-3xl text-center">
+      <p class="text-sm font-semibold uppercase tracking-wider text-accent">Mùa quyết toán</p>
+      <h1 class="mt-2 text-3xl font-bold tracking-tight text-ink sm:text-4xl">Quyết toán năm 2026: lịch, việc cần làm, điểm mới</h1>
+      <p class="mt-4 text-base leading-relaxed text-ink-soft sm:text-lg">
+        Hạn quyết toán thuế TNDN và thuế TNCN của doanh nghiệp là <strong class="text-ink">31/03/2027</strong>. Trang này gom
+        lịch hạn, thứ tự việc cuối năm, các điểm mới của thuế TNCN năm đầu áp dụng luật mới, cùng bài và video để tra khi làm.
+      </p>
+      <p id="dem-nguoc" class="mt-6 inline-flex rounded-full bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700 dark:bg-brand-500/15 dark:text-brand-200" hidden></p>
+      <nav class="mt-8 flex flex-wrap justify-center gap-2" aria-label="Trong trang">
+        {[['lich-han', 'Lịch hạn'], ['viec-cuoi-nam', '5 việc cuối năm'], ['tncn', 'Quyết toán TNCN'], ['bai-video', 'Bài và video'], ['uu-dai', 'Ưu đãi']].map(([id, label]) => (
+          <a href={`#${id}`} class="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink transition hover:border-brand-500">{label}</a>
+        ))}
+      </nav>
+    </div>
+  </section>
+
+  <Section id="lich-han" eyebrow="Lịch hạn" title="Các mốc nộp hồ sơ kỳ năm 2026" lead="Áp dụng cho năm tài chính theo năm dương lịch." class="bg-surface">
+    <ol class="mx-auto max-w-3xl space-y-4">
+      {deadlines.map((d, i) => (
+        <li data-reveal style={`--d:${i * 80}ms`} class={`flex gap-4 rounded-2xl border p-5 sm:gap-6 ${d.main ? 'border-brand-500 bg-brand-50 dark:bg-brand-500/10' : 'border-line bg-canvas'}`}>
+          <p class="w-24 flex-none text-lg font-extrabold text-ink sm:w-28 sm:text-xl">{d.date}</p>
+          <div class="min-w-0">
+            <p class="font-semibold text-ink">{d.what}</p>
+            <p class="mt-1 text-sm text-ink-soft">{d.who}</p>
+            <p class="mt-1 text-xs text-muted">{d.cite}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="mx-auto mt-6 max-w-3xl text-sm text-muted">
+      Năm tài chính không theo năm dương lịch thì hạn quyết toán là ngày cuối cùng của tháng thứ 3 kể từ khi kết thúc năm tài
+      chính. Riêng quyết toán thuế TNCN luôn theo năm dương lịch. Hạn trùng ngày nghỉ cuối tuần, nghỉ lễ (như 30/04) thì theo quy định được lùi sang ngày làm việc tiếp theo. Các hạn tháng, quý trong 12 tháng tới xem ở
+      <a href="/cong-cu/lich-han-thue/" class="font-semibold text-brand-600 underline underline-offset-2 dark:text-brand-300">Lịch hạn nộp thuế</a>, tải được về lịch điện thoại.
+    </p>
+  </Section>
+
+  <Section id="viec-cuoi-nam" eyebrow="Thứ tự" title="5 việc cuối năm trước khi khóa sổ" lead="Đếm và đối chiếu trước, ghi bút toán và kết chuyển sau, cuối cùng mới lập báo cáo và quyết toán.">
+    <ol class="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+      {steps.map((s, i) => (
+        <li data-reveal style={`--d:${i * 80}ms`} class="lift flex flex-col rounded-2xl border border-line bg-surface p-5">
+          <span class="grid h-9 w-9 place-items-center rounded-full bg-brand-500 font-bold text-white">{i + 1}</span>
+          <p class="mt-4 font-semibold text-ink">{s.t}</p>
+          <p class="mt-1.5 flex-1 text-sm leading-relaxed text-ink-soft">{s.b}</p>
+          {epSlug(s.ep) && <a href={`/kien-thuc/${epSlug(s.ep)}/`} class="mt-3 text-sm font-semibold text-brand-600 hover:underline dark:text-brand-300">Xem bài →</a>}
+        </li>
+      ))}
+    </ol>
+  </Section>
+
+  <Section id="tncn" eyebrow="Thuế TNCN" title="Quyết toán thuế TNCN năm 2026: điểm cần biết" lead="Năm đầu tiền lương tính theo Luật Thuế TNCN 109/2025 và Nghị định 253/2026." class="bg-surface">
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {pitPoints.map((p, i) => (
+        <div data-reveal style={`--d:${(i % 3) * 80}ms`} class="lift rounded-2xl border border-line bg-canvas p-6">
+          <p class="font-semibold text-ink">{p.t}</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-ink-soft">{p.b}</p>
+        </div>
+      ))}
+      <a href="/cong-cu/tinh-luong/" data-reveal class="lift flex flex-col justify-between rounded-2xl bg-brand-600 p-6 text-white">
+        <div>
+          <p class="font-semibold">Công cụ tính lương gross, net</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-brand-100">Thử từng tháng: bảo hiểm, thuế theo biểu 5 bậc, giảm trừ 15,5 triệu và 6,2 triệu, số thực nhận.</p>
+        </div>
+        <p class="mt-4 text-sm font-semibold">Mở công cụ →</p>
+      </a>
+    </div>
+    <p class="mt-8 text-center text-sm text-muted">Căn cứ: Nghị định 253/2026/NĐ-CP Điều 46, 48, 51, 70; Nghị định 252/2026/NĐ-CP Điều 29, 32; Nghị định 254/2026/NĐ-CP Điều 24; Luật 109/2025/QH15 Điều 9, 10.</p>
+  </Section>
+
+  <Section id="bai-video" eyebrow="Bài và video" title="Tra lại khi làm quyết toán" lead="Mỗi bài có video khoảng 3 phút, bút toán và hồ sơ cần lưu ghi đủ trong bài.">
+    <ul class="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      {reads.map((e, i) => (
+        <li data-reveal style={`--d:${(i % 3) * 80}ms`}>
+          <a href={`/kien-thuc/${e.slug}/`} class="group block">
+            <div class="overflow-hidden rounded-xl border border-line">
+              <Image src={posterOf(e)} alt="" widths={[400, 720]} sizes="(min-width: 1024px) 368px, (min-width: 640px) 50vw, 100vw"
+                loading="lazy" class="aspect-video w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+            </div>
+            <p class="mt-4 text-sm text-muted">{seriesOf(e).name} · Tập {e.episode}</p>
+            <h3 class="mt-1 font-semibold leading-snug text-ink group-hover:text-brand-600 dark:group-hover:text-brand-300">{e.title}</h3>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-10 text-center">
+      <a href="/kien-thuc/" class="font-semibold text-brand-600 hover:underline dark:text-brand-300">Xem tất cả bài Kiến thức</a>
+    </p>
+  </Section>
+
+  <section id="uu-dai" class="px-4 pb-16 sm:pb-20">
+    <div data-reveal="zoom" class="mx-auto max-w-4xl rounded-3xl bg-brand-600 px-6 py-12 text-center text-white sm:px-12">
+      <p class="text-sm font-semibold uppercase tracking-wider text-brand-100">Ưu đãi tới {EARLY_BIRD.deadline}</p>
+      <h2 class="mt-2 text-2xl font-bold sm:text-3xl">Giảm {EARLY_BIRD.percent}% năm đầu, cùng hạn với quyết toán</h2>
+      <p class="mx-auto mt-3 max-w-xl text-brand-100">
+        Mua gói đầu tiên và thanh toán trước hết ngày {EARLY_BIRD.deadline}. Dùng thử {TRIAL_DAYS} ngày trước, đủ tính năng,
+        không cần thẻ; mua thì giữ nguyên dữ liệu đã nhập.
+      </p>
+      <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href={registerUrl('trial', 'quyet-toan-2026')} data-cta="quyet-toan-2026" class="flex h-12 items-center justify-center rounded-xl bg-white px-6 font-semibold text-brand-700 transition hover:bg-brand-50">Dùng thử miễn phí {TRIAL_DAYS} ngày</a>
+        <a href={ZALO_CHAT_URL} target="_blank" rel="noopener" data-cta="quyet-toan-2026-zalo" class="flex h-12 items-center justify-center rounded-xl border border-white/40 px-6 font-semibold text-white transition hover:bg-white/10">Nhắn Zalo hỏi thêm</a>
+      </div>
+      <p class="mt-6 text-sm text-brand-100">Điều kiện ở trang <a href="/dieu-kien-uu-dai/" class="font-semibold text-white underline underline-offset-2">Điều kiện ưu đãi</a>.</p>
+    </div>
+    <p class="mx-auto mt-8 max-w-3xl text-center text-sm text-muted">
+      Nội dung mang tính tham khảo chung. Với trường hợp cụ thể, bạn nên đối chiếu văn bản pháp luật hiện hành.
+    </p>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ DEADLINE }}>
+  const el = document.getElementById('dem-nguoc');
+  const today = new Date();
+  const start = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  const [y, m, d] = DEADLINE.split('-').map(Number);
+  const days = Math.round((Date.UTC(y, m - 1, d) - start) / 86400000);
+  if (el && days >= 0) {
+    el.textContent = days === 0 ? 'Hôm nay là hạn quyết toán' : `Còn ${days} ngày tới hạn quyết toán 31/03/2027`;
+    el.hidden = false;
+  }
+</script>

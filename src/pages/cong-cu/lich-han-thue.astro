@@ -1,0 +1,221 @@
+---
+// Công cụ lịch hạn thuế: chọn kỳ khai GTGT và có trả lương hay không, ra các hạn nộp trong 12 tháng tới và tải
+// tệp lịch .ics có nhắc trước. Tính trên trình duyệt theo ngày của máy người xem. Căn cứ ở src/data/lich-han.ts.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Section from '../../components/Section.astro';
+import { SOURCES } from '../../data/lich-han';
+import { TRIAL_DAYS } from '../../data/pricing';
+import { ZALO_CHAT_URL, registerUrl } from '../../lib/contact';
+
+const rules = [
+  { what: 'Tờ khai thuế GTGT theo tháng (01/GTGT)', when: 'Ngày 20 của tháng sau', cite: 'NĐ 252/2026 Điều 10 khoản 2' },
+  { what: 'Tờ khai thuế GTGT theo quý (01/GTGT)', when: 'Ngày cuối cùng của tháng đầu quý sau: 31/01, 30/04, 31/07, 31/10', cite: 'NĐ 252/2026 Điều 10 khoản 3' },
+  { what: 'Tờ khai thuế TNCN đã khấu trừ từ tiền lương (05/KK-TNCN)', when: 'Theo quý, cùng các ngày như trên', cite: 'TT 89/2026 Điều 22 khoản 1; NĐ 252/2026 Điều 10 khoản 3' },
+  { what: 'Quyết toán thuế TNDN, quyết toán thuế TNCN (05/QTT-TNCN)', when: 'Ngày cuối cùng của tháng thứ 3 sau khi hết năm: 31/03', cite: 'NĐ 252/2026 Điều 10 khoản 5 điểm a' },
+  { what: 'Cá nhân có tiền lương tự quyết toán thuế TNCN', when: 'Ngày cuối cùng của tháng thứ 4 sau khi hết năm: 30/04', cite: 'NĐ 252/2026 Điều 10 khoản 5 điểm c' },
+  { what: 'Đăng ký đổi từ khai GTGT tháng sang quý (01/ĐK-TĐKTT)', when: 'Chậm nhất 31/01 của năm bắt đầu khai quý', cite: 'TT 89/2026 Điều 19 khoản 1 điểm b' },
+];
+
+const faq = [
+  { q: 'Doanh nghiệp nào được khai thuế GTGT theo quý?', a: 'Doanh nghiệp có doanh thu bán hàng, cung cấp dịch vụ năm trước liền kề từ 50 tỷ đồng trở xuống, hoặc mới bắt đầu kinh doanh, được chọn khai theo quý. Đã chọn thì giữ ổn định trọn năm dương lịch (Thông tư 89/2026 Điều 19).' },
+  { q: 'Quý không khấu trừ thuế TNCN có phải nộp tờ khai không?', a: 'Tháng, quý không phát sinh khấu trừ thuế TNCN thì không phải nộp tờ khai. Riêng quý cuối năm, nếu doanh nghiệp không thuộc diện quyết toán TNCN thì vẫn nộp tờ khai quý đó (Nghị định 252/2026 Điều 11 khoản 6).' },
+  { q: 'Không trả lương thì có phải quyết toán TNCN không?', a: 'Không. Tổ chức không phát sinh trả tiền lương, tiền công thì không phải nộp hồ sơ quyết toán thuế TNCN đối với thu nhập này (Nghị định 252/2026 Điều 11 khoản 7).' },
+  { q: 'Hạn rơi vào thứ Bảy, Chủ nhật thì sao?', a: 'Theo quy định, hạn nộp trùng ngày nghỉ cuối tuần, nghỉ lễ thì được lùi sang ngày làm việc tiếp theo. Công cụ ghi đúng ngày theo văn bản và đánh dấu ngày cuối tuần để bạn để ý; nộp sớm hơn hạn vẫn là cách chắc nhất.' },
+  { q: 'Tệp lịch dùng được trên ứng dụng nào?', a: 'Tệp .ics mở được bằng Google Calendar, lịch của iPhone, Outlook. Mỗi hạn là một sự kiện cả ngày, có nhắc trước theo số ngày bạn chọn, lúc 8 giờ sáng.' },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Lịch hạn nộp thuế doanh nghiệp',
+    url: new URL('/cong-cu/lich-han-thue/', Astro.site).toString(),
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Trình duyệt web',
+    inLanguage: 'vi',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
+    publisher: { '@type': 'Organization', name: 'FlexaBooks', url: Astro.site!.toString() },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+
+const radio = 'block rounded-lg py-2 text-center text-sm font-semibold text-ink-soft peer-checked:bg-brand-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500';
+---
+<BaseLayout
+  title="Lịch hạn nộp thuế doanh nghiệp"
+  description="Các hạn nộp tờ khai thuế GTGT tháng, quý, thuế TNCN quý, quyết toán TNDN và TNCN trong 12 tháng tới theo Nghị định 252/2026. Tải về lịch điện thoại, có nhắc trước."
+  jsonLd={jsonLd}
+>
+  <section class="px-4 pb-6 pt-14 sm:pt-20">
+    <div data-reveal class="mx-auto max-w-3xl text-center">
+      <p class="text-sm font-semibold uppercase tracking-wider text-accent">Công cụ miễn phí</p>
+      <h1 class="mt-2 text-3xl font-bold tracking-tight text-ink sm:text-4xl">Lịch hạn nộp thuế doanh nghiệp</h1>
+      <p class="mt-4 text-base leading-relaxed text-ink-soft sm:text-lg">
+        Chọn cách khai thuế GTGT và việc có trả lương, ra các hạn nộp trong 12 tháng tới. Tải về lịch điện thoại để được
+        nhắc trước. Theo Nghị định 252/2026 và Thông tư 89/2026, áp dụng từ 01/7/2026.
+      </p>
+    </div>
+  </section>
+
+  <section class="px-4 pb-16">
+    <div class="mx-auto grid max-w-6xl grid-cols-1 gap-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+      <form id="lich-han" data-reveal class="h-fit min-w-0 rounded-2xl border border-line bg-surface p-5 sm:p-6" onsubmit="return false">
+        <p class="text-sm font-semibold text-ink">Thuế GTGT khai theo</p>
+        <div class="mt-1.5 grid grid-cols-2 gap-1 rounded-xl bg-canvas p-1" role="radiogroup" aria-label="Kỳ khai thuế GTGT">
+          <label class="cursor-pointer"><input type="radio" name="vat" value="thang" class="peer sr-only" checked /><span class={radio}>Tháng</span></label>
+          <label class="cursor-pointer"><input type="radio" name="vat" value="quy" class="peer sr-only" /><span class={radio}>Quý</span></label>
+        </div>
+
+        <label class="mt-5 flex cursor-pointer items-start gap-3">
+          <input id="tra-luong" type="checkbox" checked class="mt-1 h-4 w-4 accent-brand-500" />
+          <span class="text-sm text-ink">Có trả lương cho người lao động<span class="block text-ink-soft">Thêm tờ khai TNCN quý và quyết toán TNCN.</span></span>
+        </label>
+
+        <label for="nhac" class="mt-5 block text-sm font-semibold text-ink">Nhắc trước</label>
+        <select id="nhac" class="mt-1.5 h-11 w-full rounded-lg border border-line bg-canvas px-3 text-base font-semibold text-ink focus:border-brand-500 focus:outline-none">
+          <option value="1">1 ngày</option>
+          <option value="3" selected>3 ngày</option>
+          <option value="7">7 ngày</option>
+        </select>
+
+        <button id="tai-ics" type="button" class="mt-6 flex h-12 w-full items-center justify-center rounded-xl bg-brand-500 font-semibold text-white transition hover:bg-brand-600">Tải về lịch điện thoại (.ics)</button>
+        <p class="mt-2 text-xs text-muted">Mở tệp bằng Google Calendar, lịch iPhone hoặc Outlook. Tính trên máy bạn, không gửi đi đâu.</p>
+
+        <div class="mt-6 rounded-xl bg-canvas p-4 text-sm text-ink-soft">
+          <p class="font-semibold text-ink">Nhắc hạn qua Zalo</p>
+          <p class="mt-1">Kênh Zalo nhắc hạn hằng tháng đang chuẩn bị. Có câu hỏi về hạn nộp, bạn nhắn Zalo cho FlexaBooks.</p>
+          <a href={ZALO_CHAT_URL} target="_blank" rel="noopener" data-cta="lich-han-thue-zalo" class="mt-2 inline-block font-semibold text-brand-600 hover:underline dark:text-brand-300">Nhắn Zalo →</a>
+        </div>
+      </form>
+
+      <div class="min-w-0">
+        <div id="han-gan" data-reveal class="rounded-2xl bg-brand-600 p-6 text-white" hidden>
+          <p class="text-sm font-semibold uppercase tracking-wider text-brand-100">Hạn gần nhất</p>
+          <p id="han-gan-ngay" class="mt-1 text-3xl font-extrabold"></p>
+          <p id="han-gan-viec" class="mt-1 font-semibold"></p>
+          <p id="han-gan-con" class="mt-1 text-sm text-brand-100"></p>
+        </div>
+        <div id="danh-sach" class="mt-6 space-y-8"></div>
+        <p class="mt-6 text-sm text-muted">Hạn nộp trùng ngày nghỉ cuối tuần, nghỉ lễ thì theo quy định được lùi sang ngày làm việc tiếp theo. Lịch ở đây ghi đúng ngày theo văn bản; nộp sớm hơn hạn vẫn là cách chắc nhất.</p>
+        <noscript><p class="rounded-2xl border border-line bg-surface p-6 text-ink-soft">Bật JavaScript để xem lịch theo ngày hôm nay. Quy tắc tính hạn ở bảng bên dưới.</p></noscript>
+      </div>
+    </div>
+  </section>
+
+  <Section id="quy-tac" eyebrow="Cách tính hạn" title="Quy tắc hạn nộp từ 01/7/2026" lead="Áp dụng cho doanh nghiệp có năm tài chính theo năm dương lịch." class="bg-surface">
+    <div class="mx-auto max-w-4xl overflow-x-auto rounded-2xl border border-line">
+      <table class="w-full min-w-[560px] text-left text-sm">
+        <thead class="bg-canvas text-ink"><tr><th class="p-3 font-semibold">Hồ sơ</th><th class="p-3 font-semibold">Hạn nộp</th><th class="p-3 font-semibold">Căn cứ</th></tr></thead>
+        <tbody class="divide-y divide-line">
+          {rules.map((r) => (
+            <tr><td class="p-3 font-semibold text-ink">{r.what}</td><td class="p-3 text-ink-soft">{r.when}</td><td class="p-3 text-muted">{r.cite}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="mx-auto mt-6 max-w-4xl text-sm text-muted">
+      Công cụ chưa gồm tạm nộp thuế TNDN theo quý, lệ phí môn bài, tờ khai khai theo từng lần phát sinh và hồ sơ của hộ
+      kinh doanh. Mùa quyết toán xem thêm trang <a href="/quyet-toan-2026/" class="font-semibold text-brand-600 underline underline-offset-2 dark:text-brand-300">Quyết toán năm 2026</a>.
+    </p>
+  </Section>
+
+  <Section id="cau-hoi" eyebrow="Hỏi đáp" title="Câu hỏi thường gặp">
+    <div class="mx-auto max-w-3xl divide-y divide-line rounded-2xl border border-line bg-surface">
+      {faq.map((f) => (
+        <details class="group p-5">
+          <summary class="cursor-pointer list-none font-semibold text-ink">{f.q}</summary>
+          <p class="mt-2 text-sm leading-relaxed text-ink-soft">{f.a}</p>
+        </details>
+      ))}
+    </div>
+    <div class="mx-auto mt-8 max-w-3xl text-sm text-muted">
+      <p class="font-semibold text-ink-soft">Căn cứ</p>
+      <ul class="mt-2 list-disc space-y-1 pl-5">{SOURCES.map((s) => <li>{s}</li>)}</ul>
+      <p class="mt-4">Công cụ mang tính tham khảo chung. Với trường hợp cụ thể, bạn nên đối chiếu văn bản pháp luật hiện hành.</p>
+    </div>
+  </Section>
+
+  <section class="px-4 pb-16 sm:pb-20">
+    <div data-reveal="zoom" class="mx-auto max-w-4xl rounded-3xl bg-brand-600 px-6 py-12 text-center text-white sm:px-12">
+      <h2 class="text-2xl font-bold sm:text-3xl">Tờ khai lập từ sổ sách, không gõ lại</h2>
+      <p class="mx-auto mt-3 max-w-xl text-brand-100">
+        FlexaBooks lập 01/GTGT, 05/KK-TNCN, 05/QTT-TNCN từ chứng từ đã ghi và nhắc kỳ khai ngay trong phần mềm.
+      </p>
+      <a href={registerUrl('trial', 'cong-cu-lich-han-thue')} data-cta="cong-cu-lich-han-thue" class="mt-8 inline-flex h-12 items-center justify-center rounded-xl bg-white px-6 font-semibold text-brand-700 transition hover:bg-brand-50">Dùng thử miễn phí {TRIAL_DAYS} ngày</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { fmtDate, toIcs, upcoming, weekday, type Deadline, type VatPeriod } from '../../data/lich-han';
+
+  const form = document.getElementById('lich-han') as HTMLFormElement;
+  const list = document.getElementById('danh-sach')!;
+  const payroll = document.getElementById('tra-luong') as HTMLInputElement;
+  const remind = document.getElementById('nhac') as HTMLSelectElement;
+  const MONTHS = ['', 'Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
+  const KIND: Record<Deadline['kind'], string> = { gtgt: 'GTGT', tncn: 'TNCN', 'quyet-toan': 'Quyết toán', 'dang-ky': 'Đăng ký' };
+
+  const now = new Date();
+  const today = { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() };
+  const dayNum = (x: { y: number; m: number; d: number }) => Date.UTC(x.y, x.m - 1, x.d) / 86400000;
+  let current: Deadline[] = [];
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  function render() {
+    const vat = (new FormData(form).get('vat') as VatPeriod) ?? 'thang';
+    current = upcoming(today, { vat, payroll: payroll.checked });
+
+    const first = current[0];
+    const box = document.getElementById('han-gan')!;
+    if (first) {
+      const left = dayNum(first) - dayNum(today);
+      const same = current.filter((x) => dayNum(x) === dayNum(first));
+      document.getElementById('han-gan-ngay')!.textContent = `${weekday(first)}, ${fmtDate(first)}`;
+      document.getElementById('han-gan-viec')!.textContent = same.map((x) => x.title).join('; ');
+      document.getElementById('han-gan-con')!.textContent = left === 0 ? 'Hạn là hôm nay' : `Còn ${left} ngày`;
+      box.hidden = false;
+    } else box.hidden = true;
+
+    const groups = new Map<string, Deadline[]>();
+    for (const x of current) {
+      const k = `${MONTHS[x.m]}/${x.y}`;
+      groups.set(k, [...(groups.get(k) ?? []), x]);
+    }
+    list.innerHTML = [...groups].map(([month, items]) => `
+      <div>
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-muted">${month}</h2>
+        <ul class="mt-3 space-y-3">${items.map((x) => {
+          const wd = weekday(x);
+          const weekend = wd === 'Thứ Bảy' || wd === 'Chủ nhật';
+          return `<li class="flex gap-4 rounded-2xl border border-line bg-surface p-4 sm:p-5">
+            <div class="w-20 flex-none">
+              <p class="text-2xl font-extrabold leading-none text-ink">${String(x.d).padStart(2, '0')}/${String(x.m).padStart(2, '0')}</p>
+              <p class="mt-1 text-xs ${weekend ? 'font-semibold text-accent' : 'text-muted'}">${wd}</p>
+            </div>
+            <div class="min-w-0">
+              <p class="font-semibold text-ink"><span class="mr-2 inline-block rounded-md bg-canvas px-2 py-0.5 text-xs font-semibold text-ink-soft">${KIND[x.kind]}</span>${esc(x.title)}</p>
+              <p class="mt-1 text-sm text-ink-soft">${esc(x.detail)}</p>
+              <p class="mt-1 text-xs text-muted">${esc(x.cite)}</p>
+            </div>
+          </li>`;
+        }).join('')}</ul>
+      </div>`).join('');
+  }
+
+  form.addEventListener('change', render);
+  document.getElementById('tai-ics')!.addEventListener('click', () => {
+    const blob = new Blob([toIcs(current, Number(remind.value))], { type: 'text/calendar;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'han-nop-thue-flexabooks.ics';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  render();
+</script>
