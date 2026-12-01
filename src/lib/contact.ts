@@ -1,7 +1,7 @@
 // Một chỗ cho mọi liên kết ra ngoài của trang. Đổi tên miền app hay số hỗ trợ thì sửa ở đây.
 export const APP_URL = 'https://kt.flexa.vn';
 export const LOGIN_URL = APP_URL; // màn đăng nhập là trang gốc của app
-export const DOCS_URL = 'https://ktdoc.flexa.vn';
+export const DOCS_URL = 'https://huongdan.flexabooks.com/';
 export const PRIVACY_URL = `${APP_URL}/privacy`;
 export const TERMS_URL = `${APP_URL}/terms`;
 export const ZALO_GROUP_URL = 'https://zalo.me/g/qnpvrunuavhpkcsshycg';
