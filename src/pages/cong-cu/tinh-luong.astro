@@ -1,0 +1,319 @@
+---
+// Công cụ tính lương: gross sang net và ngược lại, bảo hiểm, thuế TNCN biểu 5 bậc, chi phí công ty. Tính trên trình
+// duyệt, không gửi số đi đâu. Số pháp lý ở src/data/luong.ts.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Section from '../../components/Section.astro';
+import {
+  DEPENDENT_DEDUCTION, EMPLOYEE_RATES, EMPLOYER_RATES, PIT_BRACKETS, REFERENCE_SALARY, REGIONS, SELF_DEDUCTION,
+  SI_CAP, SOURCES, UI_CAP_MULTIPLIER, calc,
+} from '../../data/luong';
+import { formatVnd, TRIAL_DAYS } from '../../data/pricing';
+import { registerUrl } from '../../lib/contact';
+
+const pct = (r: number) => `${(r * 100).toLocaleString('vi-VN')}%`;
+const tr = (n: number) => `${(n / 1_000_000).toLocaleString('vi-VN')} triệu`;
+const sample = calc({ gross: 30_000_000, insuranceSalary: null, region: 1, dependents: 1, taxFree: 0 });
+const empTotalRate = EMPLOYEE_RATES.bhxh + EMPLOYEE_RATES.bhyt + EMPLOYEE_RATES.bhtn;
+
+const faq = [
+  { q: 'Lương gross và lương net khác nhau thế nào?', a: 'Gross là tổng lương trên hợp đồng, chưa trừ gì. Net là số người lao động thực nhận sau khi trừ phần bảo hiểm của mình (10,5%) và thuế thu nhập cá nhân.' },
+  { q: 'Lương đóng bảo hiểm có phải bằng lương gross không?', a: 'Không nhất thiết. Lương đóng bảo hiểm gồm mức lương theo công việc, phụ cấp lương và các khoản bổ sung trả thường xuyên, ổn định ghi trong hợp đồng; không gồm khoản thay đổi theo năng suất, chất lượng công việc (Nghị định 158/2025 Điều 7). Nếu công ty bạn đóng trên mức khác, bấm "Lương đóng bảo hiểm khác lương gross" và nhập số đó.' },
+  { q: 'Vì sao lương cao thì tiền bảo hiểm không tăng nữa?', a: `BHXH, BHYT chỉ tính trên tối đa ${formatVnd(SI_CAP)} một tháng (20 lần mức tham chiếu ${formatVnd(REFERENCE_SALARY)}). BHTN tính trên tối đa 20 lần lương tối thiểu vùng, nên trần BHTN đổi theo vùng.` },
+  { q: 'Khoản nào không tính thuế?', a: 'Ô "Khoản không chịu thuế" dành cho phần thu nhập được miễn hoặc không chịu thuế theo quy định, ví dụ phần tiền làm thêm giờ trả cao hơn giờ thường. Luật Thuế TNCN 109/2025 chưa có văn bản hướng dẫn chi tiết cho tiền lương, nên bạn tự xác định khoản này với trường hợp của mình.' },
+  { q: 'Người phụ thuộc cần điều kiện gì?', a: 'Người phụ thuộc phải đăng ký với cơ quan thuế và đáp ứng điều kiện theo quy định (ví dụ con nhỏ, cha mẹ không có thu nhập hoặc thu nhập thấp). Mỗi người được giảm trừ 6,2 triệu đồng một tháng; một người phụ thuộc chỉ được tính cho một người nộp thuế.' },
+  { q: 'Công cụ có áp dụng cho người không cư trú hay hợp đồng dưới 3 tháng?', a: 'Không. Người không cư trú nộp 20% trên thu nhập, không giảm trừ. Hợp đồng dưới 3 tháng, không ký hợp đồng thì thường khấu trừ 10% khi trả từ 2 triệu đồng một lần. Công cụ này chỉ tính cho cá nhân cư trú có hợp đồng từ 3 tháng.' },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Tính lương gross sang net 2026',
+    url: new URL('/cong-cu/tinh-luong/', Astro.site).toString(),
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Trình duyệt web',
+    inLanguage: 'vi',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
+    publisher: { '@type': 'Organization', name: 'FlexaBooks', url: Astro.site!.toString() },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+
+const field = 'h-11 w-full rounded-lg border border-line bg-canvas px-3 text-base font-semibold text-ink focus:border-brand-500 focus:outline-none';
+---
+<BaseLayout
+  title="Tính lương gross sang net 2026"
+  description="Tính lương thực nhận từ lương gross và ngược lại theo quy định 2026: BHXH, BHYT, BHTN, thuế TNCN biểu 5 bậc, giảm trừ 15,5 triệu và 6,2 triệu, chi phí công ty phải trả."
+  jsonLd={jsonLd}
+>
+  <section class="px-4 pb-6 pt-14 sm:pt-20">
+    <div data-reveal class="mx-auto max-w-3xl text-center">
+      <p class="text-sm font-semibold uppercase tracking-wider text-accent">Công cụ miễn phí</p>
+      <h1 class="mt-2 text-3xl font-bold tracking-tight text-ink sm:text-4xl">Tính lương gross sang net 2026</h1>
+      <p class="mt-4 text-base leading-relaxed text-ink-soft sm:text-lg">
+        Nhập lương, ra ngay tiền bảo hiểm, thuế thu nhập cá nhân, số thực nhận và chi phí công ty phải trả. Theo biểu
+        thuế 5 bậc và mức giảm trừ áp dụng từ kỳ tính thuế 2026. Số bạn nhập chỉ tính trên máy, không gửi đi đâu.
+      </p>
+    </div>
+  </section>
+
+  <section class="px-4 pb-16">
+    <div class="mx-auto grid max-w-6xl grid-cols-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <form id="tinh-luong" data-reveal class="h-fit min-w-0 rounded-2xl border border-line bg-surface p-5 sm:p-6" onsubmit="return false">
+        <div class="grid grid-cols-2 gap-1 rounded-xl bg-canvas p-1" role="radiogroup" aria-label="Chiều tính">
+          <label class="cursor-pointer">
+            <input type="radio" name="mode" value="gross" class="peer sr-only" checked />
+            <span class="block rounded-lg py-2 text-center text-sm font-semibold text-ink-soft peer-checked:bg-brand-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500">Gross sang Net</span>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="mode" value="net" class="peer sr-only" />
+            <span class="block rounded-lg py-2 text-center text-sm font-semibold text-ink-soft peer-checked:bg-brand-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500">Net sang Gross</span>
+          </label>
+        </div>
+
+        <label for="luong" id="luong-nhan" class="mt-5 block text-sm font-semibold text-ink">Lương gross mỗi tháng (đồng)</label>
+        <input id="luong" name="luong" inputmode="numeric" autocomplete="off" value="30.000.000" class={`mt-1.5 ${field}`} />
+
+        <label class="mt-4 flex items-center gap-2 text-sm text-ink-soft">
+          <input id="bh-khac" type="checkbox" class="h-4 w-4 accent-[var(--color-brand-500)]" />
+          Lương đóng bảo hiểm khác lương gross
+        </label>
+        <div id="bh-o" hidden>
+          <label for="luong-bh" class="mt-3 block text-sm font-semibold text-ink">Lương đóng bảo hiểm (đồng)</label>
+          <input id="luong-bh" inputmode="numeric" autocomplete="off" value="10.000.000" class={`mt-1.5 ${field}`} />
+          <p class="mt-1 text-xs text-muted">Nhập 0 nếu không đóng bảo hiểm.</p>
+        </div>
+
+        <div class="mt-4 grid grid-cols-2 gap-3">
+          <div>
+            <label for="vung" class="block text-sm font-semibold text-ink">Vùng</label>
+            <select id="vung" class={`mt-1.5 ${field}`}>
+              {REGIONS.map((r) => <option value={r.id}>{r.label}</option>)}
+            </select>
+          </div>
+          <div>
+            <label for="npt" class="block text-sm font-semibold text-ink">Người phụ thuộc</label>
+            <input id="npt" type="number" inputmode="numeric" min="0" max="20" value="1" class={`mt-1.5 ${field}`} />
+          </div>
+        </div>
+
+        <label for="mien-thue" class="mt-4 block text-sm font-semibold text-ink">Khoản không chịu thuế trong lương (đồng)</label>
+        <input id="mien-thue" inputmode="numeric" autocomplete="off" value="0" class={`mt-1.5 ${field}`} />
+        <p class="mt-1 text-xs text-muted">Ví dụ phần tiền làm thêm giờ trả cao hơn giờ thường. Không chắc thì để 0.</p>
+      </form>
+
+      <div data-reveal class="min-w-0 rounded-2xl border border-line bg-surface p-5 sm:p-6" aria-live="polite">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="rounded-xl bg-brand-600 p-5 text-white">
+            <p id="kq-nhan" class="text-sm text-brand-100">Thực nhận (net)</p>
+            <p id="kq-chinh" class="mt-1 text-3xl font-extrabold tracking-tight">{formatVnd(sample.net)}</p>
+            <p id="kq-phu" class="mt-1 text-sm text-brand-100">Lương gross {formatVnd(sample.gross)}</p>
+          </div>
+          <div class="rounded-xl border border-line bg-canvas p-5">
+            <p class="text-sm text-muted">Công ty phải trả</p>
+            <p id="kq-cp" class="mt-1 text-3xl font-extrabold tracking-tight text-ink">{formatVnd(sample.cost)}</p>
+            <p class="mt-1 text-sm text-muted">Lương gross cộng phần công ty đóng</p>
+          </div>
+        </div>
+
+        <h2 class="mt-6 font-semibold text-ink">Người lao động</h2>
+        <table class="mt-2 w-full text-sm">
+          <tbody id="bang-nld" class="divide-y divide-line"></tbody>
+        </table>
+
+        <details class="group mt-4 rounded-xl border border-line bg-canvas px-4 py-3" open>
+          <summary class="cursor-pointer list-none font-semibold text-ink [&::-webkit-details-marker]:hidden">
+            Thuế theo từng bậc <span class="text-muted group-open:hidden">(bấm để xem)</span>
+          </summary>
+          <div class="-mx-4 overflow-x-auto px-4">
+            <table class="mt-2 w-full min-w-[22rem] text-sm">
+              <thead>
+                <tr class="text-left text-muted">
+                  <th class="py-1.5 font-medium" scope="col">Bậc</th>
+                  <th class="py-1.5 text-right font-medium" scope="col">Thuế suất</th>
+                  <th class="py-1.5 text-right font-medium" scope="col">Phần thu nhập</th>
+                  <th class="py-1.5 text-right font-medium" scope="col">Thuế</th>
+                </tr>
+              </thead>
+              <tbody id="bang-bac" class="divide-y divide-line"></tbody>
+            </table>
+          </div>
+        </details>
+
+        <h2 class="mt-6 font-semibold text-ink">Công ty đóng thêm</h2>
+        <table class="mt-2 w-full text-sm">
+          <tbody id="bang-cty" class="divide-y divide-line"></tbody>
+        </table>
+        <p id="kq-tran" class="mt-3 text-xs text-muted" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <Section id="cach-tinh" eyebrow="Cách tính" title="Từ lương gross đến số thực nhận" class="bg-surface">
+    <div class="prose mx-auto max-w-3xl">
+      <ol class="list-decimal space-y-2 pl-5">
+        <li><strong>Trừ bảo hiểm của người lao động: {pct(empTotalRate)}</strong> lương đóng bảo hiểm, gồm BHXH {pct(EMPLOYEE_RATES.bhxh)}, BHYT {pct(EMPLOYEE_RATES.bhyt)}, BHTN {pct(EMPLOYEE_RATES.bhtn)}.</li>
+        <li><strong>Tính thu nhập tính thuế:</strong> lấy thu nhập chịu thuế trừ bảo hiểm vừa tính, trừ giảm trừ bản thân {tr(SELF_DEDUCTION)} và {tr(DEPENDENT_DEDUCTION)} cho mỗi người phụ thuộc.</li>
+        <li><strong>Tính thuế theo biểu lũy tiến từng phần:</strong> mỗi phần thu nhập chịu thuế suất của bậc chứa nó, rồi cộng lại.</li>
+        <li><strong>Thực nhận</strong> bằng lương gross trừ bảo hiểm của người lao động và thuế thu nhập cá nhân.</li>
+      </ol>
+      <p>{`Ví dụ lương gross 30 triệu đồng, đóng bảo hiểm trên đủ 30 triệu, vùng I, một người phụ thuộc: bảo hiểm ${formatVnd(sample.empInsurance)}, thu nhập tính thuế ${formatVnd(sample.assessable)}, thuế ${formatVnd(sample.pit.total)}, thực nhận ${formatVnd(sample.net)}.`}</p>
+    </div>
+
+    <div class="mx-auto mt-10 grid max-w-4xl gap-6 md:grid-cols-2">
+      <div data-reveal class="rounded-2xl border border-line bg-canvas p-6">
+        <h3 class="font-semibold text-ink">Biểu thuế 5 bậc theo tháng</h3>
+        <table class="mt-3 w-full text-sm">
+          <tbody class="divide-y divide-line">
+            {PIT_BRACKETS.map((b, i) => {
+              const from = i === 0 ? 0 : PIT_BRACKETS[i - 1].upTo!;
+              return (
+                <tr>
+                  <td class="py-2 text-ink-soft">{b.upTo === null ? `Trên ${tr(from)}` : i === 0 ? `Đến ${tr(b.upTo)}` : `Trên ${tr(from)} đến ${tr(b.upTo)}`}</td>
+                  <td class="py-2 text-right font-semibold text-ink">{pct(b.rate)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <p class="mt-3 text-xs text-muted">Thu nhập tính thuế mỗi tháng. Luật Thuế TNCN 109/2025, áp dụng cho tiền lương từ kỳ tính thuế 2026.</p>
+      </div>
+      <div data-reveal class="rounded-2xl border border-line bg-canvas p-6">
+        <h3 class="font-semibold text-ink">Tỷ lệ đóng bảo hiểm</h3>
+        <table class="mt-3 w-full text-sm">
+          <thead><tr class="text-left text-muted"><th class="py-1.5 font-medium" scope="col">Khoản</th><th class="whitespace-nowrap py-1.5 pl-3 text-right font-medium" scope="col">Người LĐ</th><th class="whitespace-nowrap py-1.5 pl-3 text-right font-medium" scope="col">Công ty</th></tr></thead>
+          <tbody class="divide-y divide-line">
+            <tr><td class="py-2 text-ink-soft">BHXH</td><td class="py-2 text-right text-ink">{pct(EMPLOYEE_RATES.bhxh)}</td><td class="py-2 text-right text-ink">{pct(EMPLOYER_RATES.bhxh)}</td></tr>
+            <tr><td class="py-2 text-ink-soft">Tai nạn lao động, bệnh nghề nghiệp</td><td class="py-2 text-right text-ink">0%</td><td class="py-2 text-right text-ink">{pct(EMPLOYER_RATES.tnld)}</td></tr>
+            <tr><td class="py-2 text-ink-soft">BHYT</td><td class="py-2 text-right text-ink">{pct(EMPLOYEE_RATES.bhyt)}</td><td class="py-2 text-right text-ink">{pct(EMPLOYER_RATES.bhyt)}</td></tr>
+            <tr><td class="py-2 text-ink-soft">BHTN</td><td class="py-2 text-right text-ink">{pct(EMPLOYEE_RATES.bhtn)}</td><td class="py-2 text-right text-ink">{pct(EMPLOYER_RATES.bhtn)}</td></tr>
+            <tr><td class="py-2 text-ink-soft">Kinh phí công đoàn</td><td class="py-2 text-right text-ink">0%</td><td class="py-2 text-right text-ink">{pct(EMPLOYER_RATES.kpcd)}</td></tr>
+          </tbody>
+        </table>
+        <p class="mt-3 text-xs text-muted">
+          {`Trần BHXH, BHYT ${formatVnd(SI_CAP)} một tháng. Trần BHTN ${UI_CAP_MULTIPLIER} lần lương tối thiểu vùng: ${REGIONS.map((r) => `${r.label.replace('Vùng ', '')} ${formatVnd(r.wage * UI_CAP_MULTIPLIER)}`).join('; ')}.`}
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="cau-hoi" eyebrow="Hỏi đáp" title="Câu hỏi hay gặp khi tính lương">
+    <div data-reveal class="mx-auto max-w-3xl divide-y divide-line rounded-2xl border border-line bg-surface">
+      {faq.map((f) => (
+        <details class="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-ink">
+            {f.q}
+            <svg viewBox="0 0 24 24" class="h-5 w-5 flex-none text-muted transition group-open:rotate-45" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          </summary>
+          <p class="mt-3 leading-relaxed text-ink-soft">{f.a}</p>
+        </details>
+      ))}
+    </div>
+    <div class="mx-auto mt-10 max-w-3xl text-sm text-muted">
+      <p class="font-semibold text-ink-soft">Căn cứ</p>
+      <ul class="mt-2 list-disc space-y-1 pl-5">{SOURCES.map((s) => <li>{s}</li>)}</ul>
+      <p class="mt-4">
+        Kết quả mang tính tham khảo cho cá nhân cư trú có hợp đồng lao động từ 3 tháng trở lên. Số tiền làm tròn tới
+        đồng. Với trường hợp cụ thể, bạn nên đối chiếu văn bản pháp luật hiện hành.
+      </p>
+    </div>
+  </Section>
+
+  <section class="px-4 pb-16 sm:pb-20">
+    <div data-reveal="zoom" class="mx-auto max-w-4xl rounded-3xl bg-brand-600 px-6 py-12 text-center text-white sm:px-12">
+      <h2 class="text-2xl font-bold sm:text-3xl">Tính lương cả công ty trên FlexaBooks</h2>
+      <p class="mx-auto mt-3 max-w-xl text-brand-100">Bảng lương tính bảo hiểm, thuế TNCN cho từng người theo cùng các mức trên. Cuối quý có số liệu cho tờ khai 05/KK-TNCN, cuối năm có quyết toán.</p>
+      <a href={registerUrl('trial', 'cong-cu-tinh-luong')} data-cta="cong-cu-tinh-luong" class="mt-8 inline-flex h-12 items-center justify-center rounded-xl bg-white px-6 font-semibold text-brand-700 transition hover:bg-brand-50">Dùng thử miễn phí {TRIAL_DAYS} ngày</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { PIT_BRACKETS, REGIONS, calc, grossFromNet } from '../../data/luong';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const vnd = (n: number) => `${Math.round(n).toLocaleString('vi-VN')}đ`;
+  const num = (el: HTMLInputElement) => Number(el.value.replace(/\D/g, '')) || 0;
+  const pct = (r: number) => `${(r * 100).toLocaleString('vi-VN')}%`;
+  const tr = (n: number) => `${(n / 1_000_000).toLocaleString('vi-VN')} tr`;
+
+  const form = $<HTMLFormElement>('tinh-luong');
+  const amount = $<HTMLInputElement>('luong');
+  const otherBase = $<HTMLInputElement>('bh-khac');
+  const baseBox = $<HTMLDivElement>('bh-o');
+  const base = $<HTMLInputElement>('luong-bh');
+  const region = $<HTMLSelectElement>('vung');
+  const deps = $<HTMLInputElement>('npt');
+  const taxFree = $<HTMLInputElement>('mien-thue');
+
+  const row = (label: string, value: string, strong = false) =>
+    `<tr><td class="py-2 ${strong ? 'font-semibold text-ink' : 'text-ink-soft'}">${label}</td><td class="py-2 text-right ${strong ? 'font-semibold text-ink' : 'text-ink'}">${value}</td></tr>`;
+
+  function money(el: HTMLInputElement) {
+    const n = num(el);
+    const formatted = n ? n.toLocaleString('vi-VN') : el === amount ? '' : '0';
+    if (el.value !== formatted) el.value = formatted;
+  }
+
+  function update() {
+    const mode = (form.elements.namedItem('mode') as RadioNodeList).value;
+    $('luong-nhan').textContent = mode === 'net' ? 'Lương thực nhận mong muốn mỗi tháng (đồng)' : 'Lương gross mỗi tháng (đồng)';
+    baseBox.hidden = !otherBase.checked;
+    const rest = {
+      insuranceSalary: otherBase.checked ? num(base) : null,
+      region: Number(region.value),
+      dependents: Math.max(0, Math.floor(Number(deps.value) || 0)),
+      taxFree: num(taxFree),
+    };
+    const input = num(amount);
+    const gross = mode === 'net' ? grossFromNet(input, rest) : input;
+    const r = calc({ ...rest, gross });
+
+    $('kq-nhan').textContent = mode === 'net' ? 'Lương gross cần trả' : 'Thực nhận (net)';
+    $('kq-chinh').textContent = vnd(mode === 'net' ? r.gross : r.net);
+    $('kq-phu').textContent = mode === 'net' ? `Thực nhận ${vnd(r.net)}` : `Lương gross ${vnd(r.gross)}`;
+    $('kq-cp').textContent = vnd(r.cost);
+
+    $('bang-nld').innerHTML = [
+      row('Lương gross', vnd(r.gross)),
+      row(`BHXH 8% (trên ${vnd(r.siBase)})`, `−${vnd(r.emp.bhxh)}`),
+      row('BHYT 1,5%', `−${vnd(r.emp.bhyt)}`),
+      row(`BHTN 1% (trên ${vnd(r.uiBase)})`, `−${vnd(r.emp.bhtn)}`),
+      row('Giảm trừ gia cảnh', vnd(r.deduction)),
+      row('Thu nhập tính thuế', vnd(r.assessable)),
+      row('Thuế thu nhập cá nhân', `−${vnd(r.pit.total)}`),
+      row('Thực nhận', vnd(r.net), true),
+    ].join('');
+
+    $('bang-bac').innerHTML = r.pit.rows
+      .map((b, i) => {
+        const label = b.to === null ? `Trên ${tr(b.from)}` : `${tr(b.from)} đến ${tr(b.to)}`;
+        const dim = b.base === 0 ? ' opacity-50' : '';
+        return `<tr class="${dim}"><td class="py-1.5 text-ink-soft">${i + 1}. ${label}</td><td class="py-1.5 text-right text-ink">${pct(PIT_BRACKETS[i].rate)}</td><td class="py-1.5 text-right text-ink">${vnd(b.base)}</td><td class="py-1.5 text-right font-semibold text-ink">${vnd(b.tax)}</td></tr>`;
+      })
+      .join('');
+
+    $('bang-cty').innerHTML = [
+      row('BHXH 17%', vnd(r.er.bhxh)),
+      row('Tai nạn lao động, bệnh nghề nghiệp 0,5%', vnd(r.er.tnld)),
+      row('BHYT 3%', vnd(r.er.bhyt)),
+      row('BHTN 1%', vnd(r.er.bhtn)),
+      row('Kinh phí công đoàn 2%', vnd(r.er.kpcd)),
+      row('Cộng phần công ty đóng', vnd(r.erTotal), true),
+    ].join('');
+
+    const cap = $('kq-tran');
+    const reg = REGIONS.find((x) => x.id === rest.region)!;
+    cap.hidden = !r.capped;
+    cap.textContent = `Lương đóng bảo hiểm ${vnd(r.base)} vượt trần nên chỉ tính trên mức trần: BHXH, BHYT ${vnd(r.siBase)}; BHTN ${vnd(r.uiBase)} (20 lần lương tối thiểu ${reg.label.replace('Vùng', 'vùng')}).`;
+  }
+
+  for (const el of [amount, base, taxFree]) el.addEventListener('input', () => { money(el); update(); });
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  update();
+</script>
