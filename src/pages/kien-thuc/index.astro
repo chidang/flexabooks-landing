@@ -29,7 +29,7 @@ import { TRIAL_DAYS } from '../../data/pricing';
       <ul class="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         {inSeries(s.name).map((e, i) => (
           <li data-reveal style={`--d:${(i % 3) * 80}ms`}>
-            <a href={`/kien-thuc/${e.slug}`} class="group block">
+            <a href={`/kien-thuc/${e.slug}/`} class="group block">
               <div class="overflow-hidden rounded-xl border border-line">
                 <Image src={posterOf(e)} alt="" widths={[400, 720]} sizes="(min-width: 1024px) 368px, (min-width: 640px) 50vw, 100vw"
                   loading="lazy" class="aspect-video w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
