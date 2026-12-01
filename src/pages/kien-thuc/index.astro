@@ -1,0 +1,56 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Section from '../../components/Section.astro';
+import { EPISODES, SERIES, inSeries, posterOf } from '../../data/kien-thuc';
+import { VIDEO_CHANNEL_URL } from '../../data/videos';
+import { registerUrl } from '../../lib/contact';
+import { TRIAL_DAYS } from '../../data/pricing';
+---
+<BaseLayout title="Kiến thức kế toán" description={`${EPISODES.length} bài kế toán, thuế có video: định khoản Nợ Có theo Thông tư 99/2025, từng phần hành cho người mới, quy định mới và việc cần rà soát trước khi kiểm tra thuế.`}>
+  <section class="px-4 pb-4 pt-14 sm:pt-20">
+    <div data-reveal class="mx-auto max-w-3xl text-center">
+      <p class="text-sm font-semibold uppercase tracking-wider text-accent">Kiến thức</p>
+      <h1 class="mt-2 text-3xl font-bold tracking-tight text-ink sm:text-4xl">Kế toán, thuế: mỗi bài một việc</h1>
+      <p class="mt-4 text-base leading-relaxed text-ink-soft sm:text-lg">
+        Mỗi bài đi kèm một video khoảng 3 phút trên kênh YouTube FlexaBooks. Bút toán, số tài khoản và hồ sơ cần lưu
+        ghi đủ trong bài để bạn tra lại khi cần.
+      </p>
+      <nav class="mt-8 flex flex-wrap justify-center gap-2" aria-label="Loạt bài">
+        {SERIES.map((s) => (
+          <a href={`#${s.id}`} class="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink transition hover:border-brand-500">{s.name}</a>
+        ))}
+      </nav>
+    </div>
+  </section>
+
+  {SERIES.map((s, si) => (
+    <Section id={s.id} eyebrow={`${inSeries(s.name).length} bài`} title={s.name} lead={s.lead} class={si % 2 === 0 ? 'bg-surface' : ''}>
+      <ul class="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        {inSeries(s.name).map((e, i) => (
+          <li data-reveal style={`--d:${(i % 3) * 80}ms`}>
+            <a href={`/kien-thuc/${e.slug}`} class="group block">
+              <div class="overflow-hidden rounded-xl border border-line">
+                <Image src={posterOf(e)} alt="" widths={[400, 720]} sizes="(min-width: 1024px) 368px, (min-width: 640px) 50vw, 100vw"
+                  loading="lazy" class="aspect-video w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+              </div>
+              <p class="mt-4 text-sm text-muted">Tập {e.episode}{e.duration && ` · video ${e.duration}`}</p>
+              <h3 class="mt-1 font-semibold leading-snug text-ink group-hover:text-brand-600 dark:group-hover:text-brand-300">{e.title}</h3>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  ))}
+
+  <section class="px-4 py-16 text-center sm:py-20">
+    <div data-reveal class="mx-auto max-w-2xl">
+      <h2 class="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Kế toán có AI phụ việc</h2>
+      <p class="mt-3 text-base leading-relaxed text-ink-soft">Học xong cách hạch toán, thử làm trên FlexaBooks: trợ lý AI gợi ý định khoản, đọc hóa đơn và lập chứng từ nháp để bạn xem lại.</p>
+      <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href={registerUrl('trial', 'kien-thuc')} data-cta="kien-thuc" class="flex h-12 items-center justify-center rounded-xl bg-brand-500 px-6 font-semibold text-white transition hover:bg-brand-600">Dùng thử {TRIAL_DAYS} ngày</a>
+        <a href={VIDEO_CHANNEL_URL} target="_blank" rel="noopener" class="flex h-12 items-center justify-center rounded-xl border border-line px-6 font-semibold text-ink transition hover:bg-surface">Kênh YouTube FlexaBooks</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

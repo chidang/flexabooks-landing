@@ -1,0 +1,37 @@
+---
+// Video của một bài Kiến thức. Tập đã lên lịch mà chưa tới giờ công khai thì phủ một lớp ghi ngày lên kênh;
+// script dưới bỏ lớp đó khi trình duyệt của khách đã qua giờ, nên không cần build lại đúng ngày video lên.
+// Tập chưa tải lên YouTube (chưa có mã) thì chỉ có ảnh bìa và ngày dự kiến.
+import { Image } from 'astro:assets';
+import VideoIntro from './VideoIntro.astro';
+import { formatDate, type Episode, YOUTUBE, posterOf } from '../data/kien-thuc';
+
+interface Props { episode: Episode; title: string }
+const { episode, title } = Astro.props;
+const yt = YOUTUBE[episode.id];
+const poster = posterOf(episode);
+const sizes = '(min-width: 768px) 720px, 100vw';
+const soon = yt ? `Video lên kênh ngày ${formatDate(yt.at)}` : 'Video sắp lên kênh';
+---
+{yt?.id ? (
+  <div class="relative">
+    <VideoIntro id={yt.id} title={title} poster={poster} duration={episode.duration} sizes={sizes} />
+    <div data-video-soon={yt.at}
+      class="absolute inset-0 flex items-end justify-center rounded-2xl bg-black/45 p-5">
+      <p class="rounded-full bg-surface px-4 py-2 text-sm font-semibold text-ink shadow">{soon}</p>
+    </div>
+  </div>
+) : (
+  <div class="relative aspect-video overflow-hidden rounded-2xl border border-line bg-ink">
+    <Image src={poster} alt="" widths={[480, 800, 1280]} sizes={sizes} loading="lazy" class="h-full w-full object-cover" />
+    <div class="absolute inset-0 flex items-end justify-center bg-black/45 p-5">
+      <p class="rounded-full bg-surface px-4 py-2 text-sm font-semibold text-ink shadow">{soon}</p>
+    </div>
+  </div>
+)}
+
+<script is:inline>
+  document.querySelectorAll('[data-video-soon]').forEach(function (el) {
+    if (Date.now() >= Date.parse(el.getAttribute('data-video-soon'))) el.remove();
+  });
+</script>

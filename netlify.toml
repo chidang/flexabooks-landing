@@ -17,3 +17,15 @@
   to = "https://flexabooks.com/:splat"
   status = 301
   force = true
+
+# Link ngắn ghi trong mô tả YouTube, bài Facebook (kênh YouTube mới chưa cho gắn link bấm được). Chuyển về trang
+# chủ kèm utm_*, trang chủ giữ nguồn đó cho nút dùng thử. Thêm kênh thì thêm một khối.
+[[redirects]]
+  from = "/yt"
+  to = "/?utm_source=youtube&utm_medium=video&utm_campaign=mo-ta"
+  status = 302
+
+[[redirects]]
+  from = "/fb"
+  to = "/?utm_source=facebook&utm_medium=social&utm_campaign=fanpage"
+  status = 302

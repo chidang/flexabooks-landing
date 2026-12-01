@@ -23,7 +23,6 @@ const { id, title, poster, duration, sizes = '(min-width: 1024px) 896px, 100vw' 
 </div>
 
 <script>
-  import { track } from '@vercel/analytics';
   document.querySelectorAll<HTMLElement>('[data-video]').forEach((box) => {
     box.querySelector('[data-video-play]')?.addEventListener('click', () => {
       const iframe = document.createElement('iframe');
@@ -34,7 +33,6 @@ const { id, title, poster, duration, sizes = '(min-width: 1024px) 896px, 100vw' 
       iframe.allowFullscreen = true;
       iframe.className = 'absolute inset-0 h-full w-full';
       box.replaceChildren(iframe);
-      track('video_play', { video: box.dataset.video || '' });
     }, { once: true });
   });
 </script>

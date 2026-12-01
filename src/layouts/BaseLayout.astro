@@ -1,21 +1,27 @@
 ---
 import '../styles/global.css';
-import Analytics from '@vercel/analytics/astro';
 import Logo from '../components/Logo.astro';
 import ThemeControl from '../components/ThemeControl.astro';
 import { DOCS_URL, LOGIN_URL, PRIVACY_URL, SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY, TERMS_URL, ZALO_CHAT_URL, ZALO_GROUP_URL, registerUrl } from '../lib/contact';
 import { TRIAL_DAYS } from '../data/pricing';
 
+// Mã trang của Cloudflare Web Analytics (dash.cloudflare.com > Web Analytics > flexabooks.com). Mã này công khai,
+// nằm sẵn trong HTML. Để trống thì không gắn script đo.
+const CF_ANALYTICS_TOKEN = '';
+
 interface Props {
   title: string;
   description: string;
   jsonLd?: object[];
+  /** Ảnh chia sẻ riêng của trang (URL tuyệt đối, 1200 px ngang); bỏ trống thì dùng og.jpg. */
+  image?: string;
+  type?: 'website' | 'article';
 }
-const { title, description, jsonLd = [] } = Astro.props;
+const { title, description, jsonLd = [], image, type = 'website' } = Astro.props;
 const SITE_NAME = 'FlexaBooks';
 const fullTitle = title.includes(SITE_NAME) ? title : `${title} · ${SITE_NAME}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL('/og.jpg', Astro.site);
+const ogImage = image ?? new URL('/og.jpg', Astro.site).toString();
 
 const THEME_PRELOAD = `(function(){try{var m=localStorage.getItem('flexabooks-theme')||'auto';var d=m==='dark'||(m==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}try{if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion');}catch(e){}})();`;
 
@@ -25,6 +31,7 @@ const nav = [
   { href: '/bang-gia', label: 'Bảng giá' },
   { href: '/dich-vu', label: 'Dịch vụ' },
   { href: '/video-huong-dan', label: 'Video' },
+  { href: '/kien-thuc', label: 'Kiến thức' },
   { href: '/#cau-hoi', label: 'Hỏi đáp' },
   { href: DOCS_URL, label: 'Hướng dẫn', external: true },
 ];
@@ -40,11 +47,11 @@ const nav = [
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={type} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    {!image && <meta property="og:image:width" content="1200" />}
+    {!image && <meta property="og:image:height" content="630" />}
     <meta property="og:image:alt" content="FlexaBooks" />
     <meta property="og:locale" content="vi_VN" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -59,7 +66,9 @@ const nav = [
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" />
     <script is:inline set:html={THEME_PRELOAD} />
     {jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
-    <Analytics />
+    {CF_ANALYTICS_TOKEN && (
+      <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_ANALYTICS_TOKEN })} />
+    )}
   </head>
   <body class="min-h-screen pb-20 md:pb-0">
     <a href="#noi-dung" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-brand-500 focus:px-3 focus:py-2 focus:text-white">Bỏ qua, tới nội dung</a>
@@ -115,6 +124,7 @@ const nav = [
             <li><a class="hover:text-brand-600" href="/dich-vu">Dịch vụ theo yêu cầu</a></li>
             <li><a class="hover:text-brand-600" href="/dieu-kien-uu-dai">Điều kiện ưu đãi</a></li>
             <li><a class="hover:text-brand-600" href="/video-huong-dan">Video hướng dẫn</a></li>
+            <li><a class="hover:text-brand-600" href="/kien-thuc">Kiến thức kế toán</a></li>
             <li><a class="hover:text-brand-600" href={DOCS_URL} target="_blank" rel="noopener">Hướng dẫn sử dụng</a></li>
           </ul>
         </div>
@@ -167,7 +177,6 @@ const nav = [
     </script>
 
     <script>
-      import { track } from '@vercel/analytics';
       const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
       const panel = document.querySelector<HTMLElement>('[data-menu-panel]');
       toggle?.addEventListener('click', () => {
@@ -179,10 +188,29 @@ const nav = [
         toggle?.setAttribute('aria-expanded', 'false');
         panel.hidden = true;
       }));
-      document.addEventListener('click', (e) => {
-        const el = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-cta]');
-        if (el) track('cta_click', { placement: el.dataset.cta || '', plan: new URL(el.href).searchParams.get('plan') || '' });
-      });
+      // Nguồn khách: link ngắn /yt, /fb (khai ở netlify.toml) chuyển về đây kèm utm_*. Giữ nguồn trong phiên để
+      // khách xem thêm vài trang rồi mới bấm dùng thử vẫn tính đúng kênh; link đăng ký mang nguồn đó sang app,
+      // vị trí nút chuyển sang utm_content.
+      let src: { source: string; medium: string; campaign: string } | null = null;
+      try {
+        const q = new URLSearchParams(location.search);
+        if (q.get('utm_source')) {
+          src = { source: q.get('utm_source')!, medium: q.get('utm_medium') || '', campaign: q.get('utm_campaign') || '' };
+          sessionStorage.setItem('flexabooks-src', JSON.stringify(src));
+        } else {
+          src = JSON.parse(sessionStorage.getItem('flexabooks-src') || 'null');
+        }
+      } catch { /* chặn lưu trữ thì bỏ qua, link giữ utm mặc định */ }
+      if (src) {
+        document.querySelectorAll<HTMLAnchorElement>('a[href*="/register?"]').forEach((a) => {
+          const u = new URL(a.href);
+          u.searchParams.set('utm_content', u.searchParams.get('utm_campaign') || '');
+          u.searchParams.set('utm_source', src!.source);
+          u.searchParams.set('utm_medium', src!.medium);
+          u.searchParams.set('utm_campaign', src!.campaign);
+          a.href = u.toString();
+        });
+      }
     </script>
   </body>
 </html>

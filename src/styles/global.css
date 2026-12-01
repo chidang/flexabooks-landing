@@ -57,6 +57,8 @@ body {
 .prose li + li { margin-top: 0.4rem; }
 .prose a { color: var(--color-brand-600); text-decoration: underline; text-underline-offset: 3px; }
 html.dark .prose a { color: var(--color-brand-300); }
+.prose ul.not-prose { list-style: none; padding-left: 0; }
+.prose ul.not-prose li + li { margin-top: 0; }
 
 /* Chuyển động. Mọi hiệu ứng ẩn nội dung chỉ áp khi có lớp "motion" (preload thêm khi trình duyệt
    không yêu cầu giảm chuyển động), nên tắt JS hay bật giảm chuyển động vẫn thấy đủ nội dung. */

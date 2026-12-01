@@ -1,0 +1,190 @@
+---
+// Một bài Kiến thức: nội dung một tập "Mẹo kế toán", lấy từ kịch bản video (xem src/data/kien-thuc.ts).
+import { getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EpisodeVideo from '../../components/EpisodeVideo.astro';
+import { EPISODES, YOUTUBE, inSeries, posterOf, seriesOf, type Episode } from '../../data/kien-thuc';
+import { registerUrl } from '../../lib/contact';
+import { TRIAL_DAYS } from '../../data/pricing';
+
+export function getStaticPaths() {
+  return EPISODES.map((e) => ({ params: { slug: e.slug }, props: { e } }));
+}
+
+const { e } = Astro.props as { e: Episode };
+const site = Astro.site!;
+const series = seriesOf(e);
+const list = inSeries(e.series);
+const idx = list.findIndex((x) => x.id === e.id);
+const prev = list[idx - 1];
+const next = list[idx + 1];
+const yt = YOUTUBE[e.id];
+const og = await getImage({ src: posterOf(e), width: 1200, format: 'jpg' });
+const ogUrl = new URL(og.src, site).toString();
+const pageUrl = new URL(`/kien-thuc/${e.slug}`, site).toString();
+const metaDesc = e.description.length > 160 ? `${e.description.slice(0, e.description.lastIndexOf(' ', 155))}...` : e.description;
+const released = yt?.id && Date.parse(yt.at) <= Date.now();
+
+const jsonLd: object[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: e.title,
+    description: e.description,
+    image: ogUrl,
+    inLanguage: 'vi',
+    mainEntityOfPage: pageUrl,
+    ...(yt ? { datePublished: yt.at } : {}),
+    author: { '@type': 'Organization', name: 'FlexaBooks', url: site.toString() },
+    publisher: { '@type': 'Organization', name: 'FlexaBooks', url: site.toString() },
+    isPartOf: { '@type': 'CreativeWorkSeries', name: e.series },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Kiến thức', item: new URL('/kien-thuc', site).toString() },
+      { '@type': 'ListItem', position: 2, name: e.series, item: new URL(`/kien-thuc#${series.id}`, site).toString() },
+      { '@type': 'ListItem', position: 3, name: e.title, item: pageUrl },
+    ],
+  },
+];
+if (released) {
+  const [m, s] = (e.duration ?? '0:00').split(':').map(Number);
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: e.title,
+    description: e.description,
+    thumbnailUrl: ogUrl,
+    uploadDate: yt!.at,
+    duration: `PT${m}M${s}S`,
+    embedUrl: `https://www.youtube-nocookie.com/embed/${yt!.id}`,
+    contentUrl: `https://www.youtube.com/watch?v=${yt!.id}`,
+    inLanguage: 'vi',
+  });
+}
+
+---
+<BaseLayout title={e.title} description={metaDesc} image={ogUrl} type="article" jsonLd={jsonLd}>
+  <article class="mx-auto max-w-3xl px-4 pb-16 pt-10 sm:pt-14">
+    <nav aria-label="Đường dẫn" class="text-sm text-muted">
+      <a href="/kien-thuc" class="hover:text-ink">Kiến thức</a>
+      <span aria-hidden="true"> / </span>
+      <a href={`/kien-thuc#${series.id}`} class="hover:text-ink">{e.series}</a>
+    </nav>
+    <p class="mt-6 text-sm font-semibold uppercase tracking-wider text-accent">{e.series} · Tập {e.episode}</p>
+    <h1 class="mt-2 text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">{e.title}</h1>
+    <p class="mt-4 text-lg leading-relaxed text-ink-soft">{e.description}</p>
+
+    <div class="mt-8"><EpisodeVideo episode={e} title={e.title} /></div>
+
+    <div class="prose mt-10">
+      {e.scenes.map((c) => {
+        if (c.kind === 'hook') return (
+          <>
+            <p class="rounded-xl border-l-4 border-brand-500 bg-brand-50 px-5 py-4 text-lg font-semibold text-brand-700 dark:bg-brand-700/25 dark:text-brand-200">{e.hook}</p>
+            <p>{c.text}</p>
+          </>
+        );
+        if (c.kind === 'myth') return (
+          <>
+            <h2>Hiểu lầm hay gặp</h2>
+            <p class="text-lg text-muted"><s>“{c.quote}”</s></p>
+            <p>{c.text}</p>
+            {c.bullets && (
+              <>
+                {c.heading && <p><strong>{c.heading}</strong></p>}
+                <ul>{c.bullets.map((b, i) => <li>{b}{c.labels?.[i] && <span class="text-muted"> ({c.labels[i]})</span>}</li>)}</ul>
+              </>
+            )}
+          </>
+        );
+        if (c.kind === 'item' || c.kind === 'entry') return (
+          <>
+            <h2 id={`${c.kind}-${c.n}`}>{c.kind === 'entry' ? `${e.itemLabel} ${c.n}: ${c.heading}` : `${c.n}. ${c.heading}`}</h2>
+            <p>{c.text}</p>
+            {c.bullets && <ul>{c.bullets.map((b) => <li>{b}</li>)}</ul>}
+            {c.entries && (
+              <div class="not-prose space-y-4">
+                {c.entries.map((g) => (
+                  <div class="overflow-hidden rounded-xl border border-line bg-surface">
+                    {g.label && <p class="border-b border-line bg-canvas px-4 py-2 text-sm font-semibold text-ink">{g.label}</p>}
+                    <table class="w-full text-left text-sm sm:text-base">
+                      <tbody>
+                        {g.lines.map((l) => (
+                          <tr class="border-b border-line last:border-0">
+                            <td class={`w-14 px-4 py-2.5 font-semibold ${l.dc === 'Nợ' ? 'text-brand-600 dark:text-brand-300' : 'pl-8 text-accent'}`}>{l.dc}</td>
+                            <td class="whitespace-nowrap px-2 py-2.5 font-bold text-ink">{l.tk}</td>
+                            <td class="px-4 py-2.5 text-ink-soft">{l.name}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ))}
+              </div>
+            )}
+            {c.docs && (
+              <>
+                <p><strong>Hồ sơ cần lưu:</strong></p>
+                <ul>{c.docs.map((d) => <li>{d}</li>)}</ul>
+              </>
+            )}
+            {c.note && (
+              <p class="rounded-xl border border-amber-300 bg-amber-50 px-5 py-3 text-amber-900 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-200">
+                <strong class="text-inherit">Lưu ý:</strong> {c.note}
+              </p>
+            )}
+          </>
+        );
+        if (c.kind === 'pillars') return (
+          <>
+            <h2>{c.heading}</h2>
+            <p>{c.text}</p>
+            {c.bullets && (
+              <ul class="not-prose grid gap-3 sm:grid-cols-3">
+                {c.bullets.map((b, i) => (
+                  <li class="rounded-xl border border-line bg-surface p-4">
+                    <p class="font-semibold text-ink">{b}</p>
+                    {c.labels?.[i] && <p class="mt-1 text-sm text-muted">{c.labels[i]}</p>}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {c.quote && <p class="text-center text-lg font-semibold text-ink">“{c.quote}”</p>}
+          </>
+        );
+      })}
+    </div>
+
+    <p class="mt-10 text-sm text-muted">
+      Nội dung mang tính tham khảo chung. Quy định kế toán, thuế có thể thay đổi; với trường hợp cụ thể, bạn nên đối chiếu
+      văn bản pháp luật hiện hành.
+    </p>
+
+    <aside class="mt-10 rounded-2xl bg-brand-700 p-6 text-center text-white sm:p-8">
+      <p class="text-xl font-bold">Kế toán có AI phụ việc</p>
+      <p class="mt-2 text-brand-100">FlexaBooks đọc hóa đơn, nhập sao kê, lập chứng từ nháp; kế toán xem lại rồi ghi sổ.</p>
+      <a href={registerUrl('trial', `kien-thuc-${e.id}`)} data-cta={`kien-thuc-${e.id}`}
+        class="mt-5 inline-flex h-12 items-center justify-center rounded-xl bg-white px-6 font-semibold text-brand-700 transition hover:bg-brand-50">
+        Dùng thử miễn phí {TRIAL_DAYS} ngày
+      </a>
+    </aside>
+
+    <nav aria-label="Tập trước, tập sau" class="mt-10 grid gap-4 sm:grid-cols-2">
+      {prev ? (
+        <a href={`/kien-thuc/${prev.slug}`} class="lift rounded-xl border border-line bg-surface p-4">
+          <p class="text-sm text-muted">← Tập {prev.episode}</p>
+          <p class="mt-1 font-semibold text-ink">{prev.title}</p>
+        </a>
+      ) : <span />}
+      {next && (
+        <a href={`/kien-thuc/${next.slug}`} class="lift rounded-xl border border-line bg-surface p-4 sm:text-right">
+          <p class="text-sm text-muted">Tập {next.episode} →</p>
+          <p class="mt-1 font-semibold text-ink">{next.title}</p>
+        </a>
+      )}
+    </nav>
+  </article>
+</BaseLayout>
