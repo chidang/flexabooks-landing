@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { EARLY_BIRD, REFERRAL_MONTHS, REFUND_DAYS, SERVICE_FIRM, SERVICE_FIRM_TIERS, TERMS, TRIAL_DAYS, formatVnd, tierLabel } from '../data/pricing';
+import { EARLY_BIRD, PARTNER, REFERRAL_MONTHS, REFUND_DAYS, SERVICE_FIRM, SERVICE_FIRM_TIERS, TERMS, TRIAL_DAYS, formatVnd, tierLabel } from '../data/pricing';
 import { SUPPORT_PHONE_DISPLAY, ZALO_CHAT_URL } from '../lib/contact';
 ---
 <BaseLayout title="Điều kiện ưu đãi · FlexaBooks" description="Điều kiện áp dụng của dùng thử, giảm giá năm đầu, mua nhiều năm, giới thiệu, kế toán dịch vụ và hoàn tiền của FlexaBooks.">
@@ -33,9 +33,12 @@ import { SUPPORT_PHONE_DISPLAY, ZALO_CHAT_URL } from '../lib/contact';
 
     <h2>4. Giới thiệu khách hàng</h2>
     <ul>
-      <li>Người được giới thiệu khai mã giới thiệu (email hoặc mã số thuế của người giới thiệu) khi mua gói lần đầu.</li>
-      <li>Sau khi người được giới thiệu thanh toán, mỗi bên được cộng {REFERRAL_MONTHS} tháng vào hạn dùng của công ty mình.</li>
-      <li>Không giới hạn số lần giới thiệu.</li>
+      <li>Mỗi công ty có một mã giới thiệu 8 ký tự, xem ở màn Giới thiệu trong phần mềm, kèm link đăng ký có sẵn mã.</li>
+      <li>Doanh nghiệp được giới thiệu nhập mã khi đăng ký và khai công ty. Mã không gắn thêm được sau khi hồ sơ đã duyệt.</li>
+      <li>Hồ sơ của doanh nghiệp được giới thiệu được duyệt (sau khi chúng tôi gọi điện xác minh) thì công ty bạn được cộng {REFERRAL_MONTHS} tháng vào hạn dùng cho mỗi doanh nghiệp. Hồ sơ bị từ chối thì không tính.</li>
+      <li>Không giới hạn số lần giới thiệu. Thể lệ đầy đủ, gồm các trường hợp gian lận, ở mục Dùng thử và chương trình giới thiệu của Điều khoản sử dụng.</li>
+      <li>Đối tác đã ký thỏa thuận đối tác thì nhận hoa hồng thay cho {REFERRAL_MONTHS} tháng: {PARTNER.firstPercent}% số tiền khách trả cho năm đầu và {PARTNER.renewPercent}% mỗi năm khách gia hạn, tính sau ưu đãi, chưa gồm thuế GTGT.</li>
+      <li>Hoa hồng chuyển khoản trong tháng kế tiếp, sau khi đơn qua {REFUND_DAYS} ngày hoàn tiền. Không áp dụng cho đơn kế toán dịch vụ và công ty của chính đối tác. Chi tiết ở trang <a href="/doi-tac/#hoa-hong">Đối tác</a>.</li>
     </ul>
 
     <h2>5. Kế toán dịch vụ</h2>

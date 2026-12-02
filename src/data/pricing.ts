@@ -101,7 +101,13 @@ export const TERMS = [
 ] as const;
 
 export const EARLY_BIRD = { percent: 30, deadline: '31/03/2027' };
-export const REFERRAL_MONTHS = 2;
+// Khớp Company::REFERRAL_BONUS_MONTHS của app và mục 3 Điều khoản sử dụng (luật sư duyệt 2026-11-26): công ty
+// giới thiệu được cộng tháng khi hồ sơ của doanh nghiệp được giới thiệu được duyệt; mã 8 ký tự nhập lúc đăng ký.
+export const REFERRAL_MONTHS = 1;
+// Đối tác giới thiệu (người dùng chốt 2026-12-02): hoa hồng tiền thay cho REFERRAL_MONTHS của công ty giới thiệu,
+// tính trên số tiền khách trả cho gói lẻ (sau ưu đãi, chưa thuế GTGT). Không áp dụng đơn kế toán dịch vụ. Chưa có
+// trong Điều khoản sử dụng: chỉ áp dụng khi đối tác ký thỏa thuận đối tác riêng.
+export const PARTNER = { firstPercent: 20, renewPercent: 10 };
 // Kế toán dịch vụ: một đơn vị mua cho nhiều công ty thì giá mỗi công ty tính theo tổng số công ty
 // của đơn. Mỗi công ty dùng đủ tính năng gói Doanh nghiệp (cả hộ kinh doanh, DN siêu nhỏ); công ty
 // cần gói Chuyên nghiệp thì giảm `proPercent` trên giá gói đó.
@@ -118,7 +124,7 @@ export const OFFERS = [
   { title: '0đ phí khởi tạo', body: 'Không thu phí cài đặt, phí mở tài khoản hay phí khai báo ban đầu.' },
   { title: `Giảm ${EARLY_BIRD.percent}% năm đầu`, body: `Cho khách đăng ký và mua gói trước ngày ${EARLY_BIRD.deadline}.` },
   { title: 'Mua dài, tặng thêm tháng', body: 'Mua 2 năm tặng 3 tháng, mua 3 năm tặng 6 tháng.' },
-  { title: `Giới thiệu được ${REFERRAL_MONTHS} tháng`, body: `Bạn và người được giới thiệu mỗi bên được thêm ${REFERRAL_MONTHS} tháng khi người đó mua gói.` },
+  { title: `Giới thiệu được ${REFERRAL_MONTHS} tháng`, body: `Doanh nghiệp đăng ký bằng mã giới thiệu của công ty bạn và được duyệt hồ sơ thì công ty bạn được thêm ${REFERRAL_MONTHS} tháng.` },
   { title: 'Giá riêng cho kế toán dịch vụ', body: `Từ ${SERVICE_FIRM.fromCompany} công ty, mỗi công ty chỉ từ ${(SERVICE_FIRM_TIERS[SERVICE_FIRM_TIERS.length - 1].pricePerYear).toLocaleString('vi-VN')}đ một năm, đủ tính năng gói Doanh nghiệp.` },
   { title: 'Chuyển dữ liệu miễn phí', body: 'Gói Doanh nghiệp trở lên: mang số dư và sổ nhật ký chung từ phần mềm cũ sang.' },
   { title: `Hoàn tiền trong ${REFUND_DAYS} ngày`, body: `Không hài lòng trong ${REFUND_DAYS} ngày đầu sau khi mua thì hoàn lại tiền.` },

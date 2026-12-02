@@ -1,9 +1,9 @@
 ---
-// Trang cho đối tác: công ty dịch vụ kế toán, đại lý thuế (giá theo SERVICE_FIRM_TIERS) và trung tâm đào tạo.
-// Chỉ dùng giá, ưu đãi đã có trong pricing.ts; điều khoản đối tác chưa chốt (hoa hồng, tài khoản học viên) thì mời liên hệ.
+// Trang cho đối tác: công ty dịch vụ kế toán, đại lý thuế (giá theo SERVICE_FIRM_TIERS), hoa hồng giới thiệu (PARTNER)
+// và trung tâm đào tạo. Chỉ dùng giá, ưu đãi đã có trong pricing.ts; tài khoản học viên chưa chốt thì mời liên hệ.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Section from '../components/Section.astro';
-import { PLANS, REFERRAL_MONTHS, SERVICE_FIRM, SERVICE_FIRM_TIERS, TRIAL_DAYS, formatVnd, tierLabel } from '../data/pricing';
+import { EARLY_BIRD, PARTNER, PLANS, REFERRAL_MONTHS, REFUND_DAYS, SERVICE_FIRM, SERVICE_FIRM_TIERS, TRIAL_DAYS, formatVnd, tierLabel } from '../data/pricing';
 import { SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY, ZALO_CHAT_URL, registerUrl } from '../lib/contact';
 
 const business = PLANS.find((p) => p.id === 'doanh-nghiep')!;
@@ -13,6 +13,29 @@ const examples = [5, 10, 20, 50].map((n) => {
   return { n, each: t.pricePerYear, total: t.pricePerYear * n, saved: (business.pricePerYear - t.pricePerYear) * n };
 });
 const lowest = SERVICE_FIRM_TIERS[SERVICE_FIRM_TIERS.length - 1].pricePerYear;
+
+const pct = (n: number, p: number) => Math.round((n * p) / 100);
+const commission = PLANS.map((p) => {
+  const firstYear = p.pricePerYear - pct(p.pricePerYear, EARLY_BIRD.percent);
+  return {
+    name: p.name,
+    price: p.pricePerYear,
+    first: pct(p.pricePerYear, PARTNER.firstPercent),
+    firstEarly: pct(firstYear, PARTNER.firstPercent),
+    renew: pct(p.pricePerYear, PARTNER.renewPercent),
+  };
+});
+
+const partnerRules = [
+  'Ai cũng đăng ký được: kế toán viên, công ty dịch vụ kế toán, đại lý thuế, giảng viên, người làm tư vấn cho doanh nghiệp.',
+  'Nhắn Zalo để đăng ký và ký thỏa thuận đối tác. Hoa hồng chỉ áp dụng từ khi thỏa thuận có hiệu lực.',
+  'Dùng mã giới thiệu 8 ký tự của công ty bạn (màn Giới thiệu trong phần mềm) hoặc gửi khách link đăng ký có sẵn mã. Khách phải nhập mã lúc đăng ký; mã không gắn thêm được sau khi hồ sơ đã duyệt.',
+  `Hoa hồng tính trên số tiền khách trả cho gói, sau ưu đãi, chưa gồm thuế GTGT: ${PARTNER.firstPercent}% cho năm đầu, ${PARTNER.renewPercent}% cho mỗi năm khách gia hạn. Khách trả trước nhiều năm thì năm đầu tính ${PARTNER.firstPercent}%, các năm sau tính ${PARTNER.renewPercent}%.`,
+  `Đối tác nhận hoa hồng thay cho ${REFERRAL_MONTHS} tháng cộng hạn dùng của chương trình giới thiệu thường.`,
+  `Hoa hồng của một tháng được chuyển khoản trong tháng kế tiếp, sau khi đơn qua ${REFUND_DAYS} ngày hoàn tiền. Đơn đã hoàn tiền thì không tính.`,
+  'Không áp dụng cho đơn kế toán dịch vụ (giá theo số công ty ở trên) và cho công ty của chính đối tác.',
+  'Trả cho cá nhân thì khấu trừ thuế TNCN theo quy định; đối tác là tổ chức thì xuất hóa đơn cho khoản hoa hồng.',
+];
 
 const firmPoints = [
   { t: 'Một tài khoản, mọi công ty', b: 'Trang Công ty của tôi liệt kê các công ty bạn giữ sổ. Tìm theo tên hoặc mã số thuế, bấm một lần là sang công ty khác.' },
@@ -41,12 +64,13 @@ const faq = [
   { q: 'Giữa năm có thêm khách thì sao?', a: 'Công ty thêm vào tính theo số tháng còn lại của năm. Đủ số công ty của bậc sau thì cả đơn sang giá bậc sau từ kỳ gia hạn.' },
   { q: 'Khách làm sản xuất, xây lắp thì dùng gói nào?', a: `Công ty đó dùng gói Chuyên nghiệp, giảm ${SERVICE_FIRM.proPercent}% giá gói cho đơn của kế toán dịch vụ.` },
   { q: 'Có cộng với ưu đãi giảm giá năm đầu không?', a: 'Không. Giảm giá năm đầu không cộng với giá kế toán dịch vụ cho cùng một công ty. Chi tiết ở trang Điều kiện ưu đãi.' },
-  { q: 'Giới thiệu khách tự mua thì được gì?', a: `Khách bạn giới thiệu mua gói lần đầu thì mỗi bên được cộng ${REFERRAL_MONTHS} tháng vào hạn dùng, không giới hạn số lần giới thiệu.` },
+  { q: 'Giới thiệu khách tự mua thì được gì?', a: `Đăng ký làm đối tác thì nhận ${PARTNER.firstPercent}% số tiền năm đầu và ${PARTNER.renewPercent}% mỗi lần khách gia hạn. Chưa ký thỏa thuận đối tác thì công ty bạn được cộng ${REFERRAL_MONTHS} tháng cho mỗi doanh nghiệp được duyệt hồ sơ. Không giới hạn số khách giới thiệu.` },
+  { q: 'Khách tôi giữ sổ có tính hoa hồng không?', a: 'Không. Công ty nằm trong đơn kế toán dịch vụ của bạn đã hưởng giá theo số công ty. Hoa hồng dành cho khách tự mua gói và tự làm sổ.' },
 ];
 ---
 <BaseLayout
   title="Đối tác: kế toán dịch vụ, đào tạo"
-  description={`FlexaBooks cho công ty dịch vụ kế toán, đại lý thuế: một tài khoản giữ sổ nhiều công ty, từ ${SERVICE_FIRM.fromCompany} công ty giá chỉ từ ${formatVnd(lowest)} mỗi công ty một năm. Trung tâm đào tạo kế toán liên hệ để dùng cho lớp học.`}
+  description={`FlexaBooks cho công ty dịch vụ kế toán, đại lý thuế: một tài khoản giữ sổ nhiều công ty, từ ${SERVICE_FIRM.fromCompany} công ty giá chỉ từ ${formatVnd(lowest)} mỗi công ty một năm. Giới thiệu khách nhận hoa hồng ${PARTNER.firstPercent}% năm đầu, ${PARTNER.renewPercent}% mỗi lần gia hạn.`}
 >
   <section class="px-4 pb-6 pt-14 sm:pt-20">
     <div data-reveal class="mx-auto max-w-3xl text-center">
@@ -116,7 +140,55 @@ const faq = [
     </ul>
   </Section>
 
-  <Section eyebrow="Phần mềm" title="Làm nhiều khách mà không lẫn sổ">
+  <Section id="hoa-hong" eyebrow="Hoa hồng giới thiệu" title="Giới thiệu khách, nhận hoa hồng mỗi năm" lead="Cho khách tự mua gói và tự làm sổ: doanh nghiệp bạn tư vấn, học viên cũ, người quen mở công ty.">
+    <div class="mx-auto grid max-w-3xl gap-4 sm:grid-cols-3">
+      <div class="lift rounded-2xl border border-line bg-surface p-6 text-center" data-reveal>
+        <p class="text-3xl font-extrabold text-ink">{PARTNER.firstPercent}%</p>
+        <p class="mt-2 text-sm text-ink-soft">số tiền khách trả cho năm đầu</p>
+      </div>
+      <div class="lift rounded-2xl border border-line bg-surface p-6 text-center" data-reveal style="--d:80ms">
+        <p class="text-3xl font-extrabold text-ink">{PARTNER.renewPercent}%</p>
+        <p class="mt-2 text-sm text-ink-soft">mỗi năm khách gia hạn, chừng nào khách còn dùng</p>
+      </div>
+      <div class="lift rounded-2xl border border-line bg-surface p-6 text-center" data-reveal style="--d:160ms">
+        <p class="text-3xl font-extrabold text-ink">Không giới hạn</p>
+        <p class="mt-2 text-sm text-ink-soft">số khách bạn giới thiệu</p>
+      </div>
+    </div>
+
+    <div class="-mx-4 mt-10 overflow-x-auto px-4">
+      <table class="mx-auto w-full min-w-[32rem] max-w-3xl border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-line text-left">
+            <th class="py-3 pr-4 font-semibold text-muted" scope="col">Khách mua gói</th>
+            <th class="px-3 py-3 text-right font-semibold text-muted" scope="col">Năm đầu</th>
+            <th class="px-3 py-3 text-right font-semibold text-muted" scope="col">Năm đầu khi khách được giảm {EARLY_BIRD.percent}%</th>
+            <th class="py-3 pl-3 text-right font-semibold text-muted" scope="col">Mỗi năm gia hạn</th>
+          </tr>
+        </thead>
+        <tbody>
+          {commission.map((c) => (
+            <tr class="border-b border-line">
+              <th class="py-3 pr-4 text-left font-medium text-ink" scope="row">{c.name} <span class="font-normal text-muted">({formatVnd(c.price)})</span></th>
+              <td class="px-3 py-3 text-right font-semibold text-ink">{formatVnd(c.first)}</td>
+              <td class="px-3 py-3 text-right text-ink-soft">{formatVnd(c.firstEarly)}</td>
+              <td class="py-3 pl-3 text-right text-accent">{formatVnd(c.renew)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="mx-auto mt-3 max-w-3xl text-sm text-muted">Hoa hồng cho mỗi khách, chưa trừ thuế. Giá gói chưa gồm thuế GTGT.</p>
+
+    <ul class="mx-auto mt-8 max-w-3xl space-y-2 text-sm text-ink-soft">
+      {partnerRules.map((r) => <li class="flex gap-2"><span class="text-accent">✓</span>{r}</li>)}
+    </ul>
+    <div class="mt-8 text-center">
+      <a href={ZALO_CHAT_URL} target="_blank" rel="noopener" data-cta="doi-tac-hoa-hong-zalo" class="inline-flex h-12 items-center justify-center rounded-xl bg-brand-500 px-6 font-semibold text-white transition hover:bg-brand-600">Nhắn Zalo đăng ký làm đối tác</a>
+    </div>
+  </Section>
+
+  <Section eyebrow="Phần mềm" title="Làm nhiều khách mà không lẫn sổ" class="bg-surface">
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {firmPoints.map((p, i) => (
         <div data-reveal style={`--d:${(i % 3) * 80}ms`} class="lift rounded-2xl border border-line bg-surface p-6">
@@ -127,7 +199,7 @@ const faq = [
     </div>
   </Section>
 
-  <Section eyebrow="Bắt đầu" title="Bốn bước để chuyển cả văn phòng sang" class="bg-surface">
+  <Section eyebrow="Bắt đầu" title="Bốn bước để chuyển cả văn phòng sang">
     <ol class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {steps.map((m, i) => (
         <li data-reveal style={`--d:${i * 100}ms`} class="lift rounded-2xl border border-line bg-canvas p-6">
@@ -139,7 +211,7 @@ const faq = [
     </ol>
   </Section>
 
-  <Section id="dao-tao" eyebrow="Đào tạo" title="Trung tâm đào tạo, trường dạy kế toán" lead="Học viên quen tay trên phần mềm thật trước khi đi làm.">
+  <Section id="dao-tao" eyebrow="Đào tạo" title="Trung tâm đào tạo, trường dạy kế toán" lead="Học viên quen tay trên phần mềm thật trước khi đi làm." class="bg-surface">
     <div class="grid gap-5 sm:grid-cols-3">
       {schoolPoints.map((p, i) => (
         <div data-reveal style={`--d:${i * 80}ms`} class="lift rounded-2xl border border-line bg-surface p-6">
@@ -153,7 +225,7 @@ const faq = [
     </p>
   </Section>
 
-  <Section id="cau-hoi" eyebrow="Hỏi đáp" title="Câu hỏi của kế toán dịch vụ" class="bg-surface">
+  <Section id="cau-hoi" eyebrow="Hỏi đáp" title="Câu hỏi của đối tác">
     <div data-reveal class="mx-auto max-w-3xl divide-y divide-line rounded-2xl border border-line bg-canvas">
       {faq.map((f) => (
         <details class="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
@@ -169,8 +241,8 @@ const faq = [
 
   <section class="px-4 py-16 sm:py-20">
     <div data-reveal="zoom" class="mx-auto max-w-4xl rounded-3xl bg-brand-600 px-6 py-12 text-center text-white sm:px-12">
-      <h2 class="text-2xl font-bold sm:text-3xl">Gửi số công ty, nhận báo giá</h2>
-      <p class="mx-auto mt-3 max-w-xl text-brand-100">Cho chúng tôi biết bạn giữ sổ bao nhiêu công ty và loại hình nào. Trung tâm đào tạo cho biết số học viên, thời gian khóa học.</p>
+      <h2 class="text-2xl font-bold sm:text-3xl">Nhắn cho chúng tôi để bắt đầu</h2>
+      <p class="mx-auto mt-3 max-w-xl text-brand-100">Kế toán dịch vụ cho biết số công ty và loại hình để nhận báo giá. Muốn làm đối tác giới thiệu thì nhắn để nhận thỏa thuận đối tác. Trung tâm đào tạo cho biết số học viên, thời gian khóa học.</p>
       <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
         <a href={ZALO_CHAT_URL} target="_blank" rel="noopener" data-cta="doi-tac-footer-zalo" class="flex h-12 items-center justify-center rounded-xl bg-white px-6 font-semibold text-brand-700 transition hover:bg-brand-50">Nhắn Zalo</a>
         <a href={`tel:${SUPPORT_PHONE}`} data-cta="doi-tac-footer-phone" class="flex h-12 items-center justify-center rounded-xl border border-white/40 px-6 font-semibold text-white transition hover:bg-white/10">Gọi {SUPPORT_PHONE_DISPLAY}</a>
