@@ -6,7 +6,7 @@ import PricingCards from '../components/PricingCards.astro';
 import Offers from '../components/Offers.astro';
 import Faq from '../components/Faq.astro';
 import VideoIntro from '../components/VideoIntro.astro';
-import { ALL_PLANS_INCLUDE, TRIAL_DAYS, PLANS, SERVICE_FIRM, SERVICE_FIRM_TIERS, formatVnd } from '../data/pricing';
+import { AFTER_EXPIRY_NOTE, ALL_PLANS_INCLUDE, TRIAL_DAYS, PLANS, SERVICE_FIRM, SERVICE_FIRM_TIERS, formatVnd } from '../data/pricing';
 import { DOCS_URL, registerUrl } from '../lib/contact';
 import { faqJsonLd, softwareJsonLd } from '../lib/jsonld';
 import { SERVICES } from '../data/services';
@@ -355,6 +355,7 @@ const migrate = [
       <ul class="mt-4 grid gap-x-6 gap-y-2 text-sm text-ink-soft sm:grid-cols-2 lg:grid-cols-4">
         {ALL_PLANS_INCLUDE.map((x) => <li class="flex gap-2"><span class="text-accent">✓</span>{x}</li>)}
       </ul>
+      <p class="mt-4 text-center text-sm text-ink-soft">{AFTER_EXPIRY_NOTE}</p>
     </div>
     <h3 class="mt-14 text-center text-xl font-bold text-ink">Ưu đãi cho khách hàng mới</h3>
     <div class="mt-6"><Offers /></div>

@@ -1,9 +1,13 @@
-import { EARLY_BIRD, REFUND_DAYS, SERVICE_FIRM_TIERS, TRIAL_DAYS, formatVnd } from './pricing';
+import { AFTER_EXPIRY, EARLY_BIRD, REFUND_DAYS, SERVICE_FIRM_TIERS, TRIAL_DAYS, formatVnd } from './pricing';
 
 export const FAQ = [
   {
     q: `Hết ${TRIAL_DAYS} ngày dùng thử thì sao?`,
     a: `Dữ liệu bạn đã nhập vẫn còn nguyên. Bạn chọn gói và thanh toán để dùng tiếp; chưa mua thì tài khoản tạm dừng ghi sổ, không bị xóa. Dùng thử không cần thẻ nên không có khoản trừ tiền tự động.`,
+  },
+  {
+    q: 'Hết hạn gói mà chưa gia hạn thì dữ liệu ra sao?',
+    a: `Dữ liệu không bị xóa. Trong ${AFTER_EXPIRY.graceDays} ngày sau ngày hết hạn, bạn vẫn ghi, sửa được chứng từ thuộc thời gian đã trả phí để chốt sổ; Trợ lý AI tạm tắt. Sổ sách, báo cáo vẫn xem, in, xuất Excel miễn phí ${AFTER_EXPIRY.freeMonths} tháng kể từ ngày hết hạn, và bạn tải được toàn bộ dữ liệu về máy. Hết ${AFTER_EXPIRY.freeMonths} tháng đó, muốn xem tiếp trên phần mềm thì mua gói Lưu trữ. Gia hạn lúc nào cũng làm tiếp trên chính dữ liệu cũ.`,
   },
   {
     q: 'Phần mềm theo chế độ kế toán nào?',

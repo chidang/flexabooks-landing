@@ -118,6 +118,11 @@ export const SERVICE_FIRM_TIERS = [
   { from: 20, to: null, pricePerYear: 690_000 },
 ] as const;
 export const REFUND_DAYS = 30;
+// Khớp chế độ sau hạn của app (Company::LAPSE_GRACE_DAYS, LAPSE_FREE_MONTHS): hết hạn gói mà chưa gia hạn thì còn
+// 90 ngày hoàn tất số liệu kỳ đã trả, sổ xem, in, xuất miễn phí 12 tháng, sau đó mua gói Lưu trữ để xem tiếp.
+// Giá gói Lưu trữ chưa chốt nên trang không ghi giá.
+export const AFTER_EXPIRY = { graceDays: 90, freeMonths: 12 };
+export const AFTER_EXPIRY_NOTE = `Hết hạn mà chưa gia hạn: dữ liệu không bị xóa, sổ vẫn xem, in, xuất Excel miễn phí ${AFTER_EXPIRY.freeMonths} tháng. Sau đó mua gói Lưu trữ để xem tiếp, hoặc tải toàn bộ dữ liệu về máy.`;
 
 export const OFFERS = [
   { title: `Dùng thử ${TRIAL_DAYS} ngày`, body: 'Đủ tính năng của gói Chuyên nghiệp, không cần thẻ. Mua gói thì giữ nguyên dữ liệu đã nhập.' },
