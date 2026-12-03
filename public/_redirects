@@ -1,0 +1,5 @@
+# Netlify và Cloudflare Pages đều đọc tệp này.
+# Link ngắn ghi trong mô tả YouTube, bài Facebook (kênh YouTube mới chưa cho gắn link bấm được). Chuyển về trang
+# chủ kèm utm_*, trang chủ giữ nguồn đó cho nút dùng thử. Thêm kênh thì thêm một dòng.
+/yt  /?utm_source=youtube&utm_medium=video&utm_campaign=mo-ta  302
+/fb  /?utm_source=facebook&utm_medium=social&utm_campaign=fanpage  302
