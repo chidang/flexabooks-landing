@@ -68,8 +68,8 @@ export const YOUTUBE: Record<string, { id?: string; at: string }> = {
   nm18: { id: 'u8qCVVCBjls', at: '2027-01-12T19:00:00+07:00' },
   ht07: { id: '4moYpvnWCzM', at: '2027-01-14T19:00:00+07:00' },
   nm19: { id: 'ukkTXFAobJc', at: '2027-01-16T08:00:00+07:00' },
-  ht08: { at: '2027-01-19T19:00:00+07:00' },
-  ht09: { at: '2027-01-21T19:00:00+07:00' },
+  ht08: { id: 'pjVls6KulP4', at: '2027-01-19T19:00:00+07:00' },
+  ht09: { id: 'LnC8P_Nave8', at: '2027-01-21T19:00:00+07:00' },
 };
 
 export const EPISODES = data as Episode[];
