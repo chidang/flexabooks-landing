@@ -101,6 +101,10 @@ export const TERMS = [
 ] as const;
 
 export const EARLY_BIRD = { percent: 30, deadline: '31/03/2027' };
+// Miễn phí 1 năm cho `slots` doanh nghiệp đầu tiên (người dùng chốt 2026-12-07): gói nào cũng được, tính theo thứ tự
+// hồ sơ được duyệt, mỗi mã số thuế một lần. Đội ngũ cộng hạn trong app khi duyệt. Hết suất thì đặt `open: false`
+// để gỡ modal và các dòng giới thiệu; khách sau đó còn giảm EARLY_BIRD.
+export const FREE_YEAR = { open: true, slots: 100, months: 12 };
 // Khớp Company::REFERRAL_BONUS_MONTHS của app và mục 3 Điều khoản sử dụng (luật sư duyệt 2026-11-26): công ty
 // giới thiệu được cộng tháng khi hồ sơ của doanh nghiệp được giới thiệu được duyệt; mã 8 ký tự nhập lúc đăng ký.
 export const REFERRAL_MONTHS = 1;

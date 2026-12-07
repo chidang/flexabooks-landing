@@ -1,12 +1,24 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { EARLY_BIRD, PARTNER, REFERRAL_MONTHS, REFUND_DAYS, SERVICE_FIRM, SERVICE_FIRM_TIERS, TERMS, TRIAL_DAYS, formatVnd, tierLabel } from '../data/pricing';
+import { EARLY_BIRD, FREE_YEAR, PARTNER, REFERRAL_MONTHS, REFUND_DAYS, SERVICE_FIRM, SERVICE_FIRM_TIERS, TERMS, TRIAL_DAYS, formatVnd, tierLabel } from '../data/pricing';
 import { SUPPORT_PHONE_DISPLAY, ZALO_CHAT_URL } from '../lib/contact';
 ---
-<BaseLayout title="Điều kiện ưu đãi · FlexaBooks" description="Điều kiện áp dụng của dùng thử, giảm giá năm đầu, mua nhiều năm, giới thiệu, kế toán dịch vụ và hoàn tiền của FlexaBooks.">
+<BaseLayout title="Điều kiện ưu đãi · FlexaBooks" description="Điều kiện áp dụng của miễn phí 1 năm cho 100 doanh nghiệp đầu tiên, dùng thử, giảm giá năm đầu, mua nhiều năm, giới thiệu, kế toán dịch vụ và hoàn tiền của FlexaBooks.">
   <article class="prose mx-auto max-w-3xl px-4 py-14">
     <h1 class="text-3xl font-bold tracking-tight text-ink">Điều kiện ưu đãi</h1>
     <p>Áp dụng cho khách mua gói FlexaBooks trực tiếp. Giá và ưu đãi tính cho một công ty (một mã số thuế), chưa gồm thuế GTGT. Mỗi đơn hàng chọn được nhiều ưu đãi trừ khi mục dưới đây ghi khác.</p>
+
+    {FREE_YEAR.open && (
+      <Fragment>
+        <h2 id="mien-phi-1-nam">Miễn phí {FREE_YEAR.months} tháng cho {FREE_YEAR.slots} doanh nghiệp đầu tiên</h2>
+        <ul>
+          <li>Áp dụng cho {FREE_YEAR.slots} doanh nghiệp đầu tiên đăng ký và được duyệt hồ sơ (sau khi chúng tôi gọi điện xác minh), tính theo thứ tự duyệt. Hồ sơ bị từ chối thì không tính suất.</li>
+          <li>Chọn gói nào cũng được: Hộ &amp; Siêu nhỏ, Doanh nghiệp hoặc Chuyên nghiệp. Dùng miễn phí {FREE_YEAR.months} tháng tính từ ngày hồ sơ được duyệt, không cần thẻ, không tự trừ tiền khi hết hạn.</li>
+          <li>Mỗi mã số thuế nhận một lần. Không cộng với giảm {EARLY_BIRD.percent}% năm đầu; hết {FREE_YEAR.months} tháng thì gia hạn theo giá thường.</li>
+          <li>Đủ {FREE_YEAR.slots} suất thì chương trình dừng và trang này được cập nhật. Doanh nghiệp đăng ký sau vẫn được dùng thử {TRIAL_DAYS} ngày và giảm {EARLY_BIRD.percent}% năm đầu như dưới đây.</li>
+        </ul>
+      </Fragment>
+    )}
 
     <h2>1. Dùng thử {TRIAL_DAYS} ngày</h2>
     <ul>

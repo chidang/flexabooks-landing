@@ -1,6 +1,17 @@
 ---
-import { OFFERS } from '../data/pricing';
+import { FREE_YEAR, OFFERS } from '../data/pricing';
+import { registerUrl } from '../lib/contact';
 ---
+{FREE_YEAR.open && (
+  <div data-reveal class="mb-4 flex flex-col gap-4 rounded-xl border border-brand-300 bg-brand-50 p-5 sm:flex-row sm:items-center dark:border-brand-500/40 dark:bg-brand-500/15">
+    <div class="flex-1">
+      <p class="font-semibold text-ink">Miễn phí {FREE_YEAR.months} tháng cho {FREE_YEAR.slots} doanh nghiệp đầu tiên</p>
+      <p class="mt-1.5 text-sm leading-relaxed text-ink-soft">Đăng ký và được duyệt hồ sơ trong {FREE_YEAR.slots} doanh nghiệp đầu tiên thì dùng miễn phí {FREE_YEAR.months} tháng, gói nào cũng được.</p>
+    </div>
+    <a href={registerUrl('trial', 'offers-free-year')} data-cta="offers-free-year"
+      class="flex h-11 shrink-0 items-center justify-center rounded-xl bg-brand-500 px-5 font-semibold text-white transition hover:bg-brand-600">Đăng ký giữ suất</a>
+  </div>
+)}
 <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
   {OFFERS.map((o, i) => (
     <li data-reveal style={`--d:${(i % 4) * 80}ms`} class="lift rounded-xl border border-line bg-surface p-5">

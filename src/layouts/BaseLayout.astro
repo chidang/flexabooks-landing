@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
 import ThemeControl from '../components/ThemeControl.astro';
+import FreeYearModal from '../components/FreeYearModal.astro';
 import { DOCS_URL, LOGIN_URL, PRIVACY_URL, SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY, TERMS_URL, ZALO_CHAT_URL, ZALO_GROUP_URL, registerUrl } from '../lib/contact';
 import { TRIAL_DAYS } from '../data/pricing';
 
@@ -159,6 +160,8 @@ const nav = [
         Dùng thử {TRIAL_DAYS} ngày, không cần thẻ
       </a>
     </div>
+
+    <FreeYearModal />
 
     <script is:inline>
       // Hiện dần các khối có data-reveal khi cuộn tới. Chỉ chạy khi preload đã bật lớp "motion".
