@@ -6,7 +6,7 @@ import PricingCards from '../components/PricingCards.astro';
 import Offers from '../components/Offers.astro';
 import Faq from '../components/Faq.astro';
 import VideoIntro from '../components/VideoIntro.astro';
-import { AFTER_EXPIRY_NOTE, ALL_PLANS_INCLUDE, TRIAL_DAYS, PLANS, SERVICE_FIRM, SERVICE_FIRM_TIERS, formatVnd } from '../data/pricing';
+import { AFTER_EXPIRY_NOTE, ALL_PLANS_INCLUDE, SALES_OPEN, TRIAL_DAYS, PLANS, SERVICE_FIRM, SERVICE_FIRM_TIERS, formatVnd } from '../data/pricing';
 import { DOCS_URL, registerUrl } from '../lib/contact';
 import { faqJsonLd, softwareJsonLd } from '../lib/jsonld';
 import { SERVICES } from '../data/services';
@@ -28,7 +28,7 @@ const cheapest = formatVnd(Math.min(...PLANS.map((p) => p.pricePerYear)));
 
 const trust = [
   'Thông tư 133/2016', 'Thông tư 99/2025', 'Thông tư 58/2026', 'Thông tư 152/2025',
-  'Chạy trên trình duyệt', 'Không phí khởi tạo',
+  'Chạy trên trình duyệt', ...(SALES_OPEN ? ['Không phí khởi tạo'] : []),
 ];
 
 const segments = [
@@ -49,7 +49,7 @@ const segments = [
   },
   {
     title: 'Kế toán dịch vụ',
-    body: `Một tài khoản giữ sổ nhiều công ty. Từ ${SERVICE_FIRM.fromCompany} công ty có giá riêng, chỉ từ ${formatVnd(SERVICE_FIRM_TIERS[SERVICE_FIRM_TIERS.length - 1].pricePerYear)} mỗi công ty một năm.`,
+    body: !SALES_OPEN ? 'Một tài khoản giữ sổ nhiều công ty, sổ sách từng công ty tách riêng, chuyển công ty một lần bấm.' : `Một tài khoản giữ sổ nhiều công ty. Từ ${SERVICE_FIRM.fromCompany} công ty có giá riêng, chỉ từ ${formatVnd(SERVICE_FIRM_TIERS[SERVICE_FIRM_TIERS.length - 1].pricePerYear)} mỗi công ty một năm.`,
     plan: 'ke-toan-dich-vu', planName: 'Kế toán dịch vụ',
   },
 ];
@@ -138,7 +138,7 @@ const migrate = [
 ---
 <BaseLayout
   title="FlexaBooks · Phần mềm kế toán với AI hiểu cách doanh nghiệp bạn làm việc"
-  description={`Phần mềm kế toán trên trình duyệt theo Thông tư 133, 99, 58, 152. Dùng thử ${TRIAL_DAYS} ngày đủ tính năng, không cần thẻ. Giá từ ${cheapest} mỗi năm, không phí khởi tạo.`}
+  description={`Phần mềm kế toán trên trình duyệt theo Thông tư 133, 99, 58, 152. Dùng thử ${TRIAL_DAYS} ngày đủ tính năng, không cần thẻ.${SALES_OPEN ? ` Giá từ ${cheapest} mỗi năm, không phí khởi tạo.` : ''}`}
   jsonLd={[softwareJsonLd(site), faqJsonLd()]}
 >
   <!-- Hero -->
@@ -163,11 +163,11 @@ const migrate = [
             class="flex h-12 items-center justify-center rounded-xl bg-brand-500 px-6 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-brand-600 hover:shadow-lg hover:shadow-brand-500/30">
             Dùng thử miễn phí
           </a>
-          <a href="#bang-gia" class="flex h-12 items-center justify-center rounded-xl border border-line bg-surface px-6 font-semibold text-ink transition hover:border-brand-500">
-            Xem bảng giá
+          <a href={SALES_OPEN ? '#bang-gia' : '#uu-dai'} class="flex h-12 items-center justify-center rounded-xl border border-line bg-surface px-6 font-semibold text-ink transition hover:border-brand-500">
+            {SALES_OPEN ? 'Xem bảng giá' : 'Xem ưu đãi'}
           </a>
         </div>
-        <p class="mt-4 text-sm text-muted">Không cần thẻ. Từ {cheapest} mỗi năm sau khi dùng thử.</p>
+        <p class="mt-4 text-sm text-muted">{SALES_OPEN ? `Không cần thẻ. Từ ${cheapest} mỗi năm sau khi dùng thử.` : 'Không cần thẻ, không tự trừ tiền.'}</p>
       </div>
       <div class="hero-shot"><div><BrowserFrame src={tongQuan} alt="Màn hình tổng quan của FlexaBooks với các bước khai báo ban đầu" eager /></div></div>
     </div>
@@ -199,10 +199,10 @@ const migrate = [
   <Section eyebrow="Bạn là ai" title="Một phần mềm, bốn cách dùng" lead="Chọn đúng loại hình để thấy đúng sổ, đúng mẫu báo cáo ngay từ ngày đầu.">
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {segments.map((s, i) => (
-        <a href={`/bang-gia/#${s.plan}`} data-reveal style={`--d:${i * 100}ms`} class="lift group flex flex-col rounded-2xl border border-line bg-surface p-6 transition hover:border-brand-500">
+        <a href={SALES_OPEN ? `/bang-gia/#${s.plan}` : s.plan === 'ke-toan-dich-vu' ? '/doi-tac/' : '#tinh-nang'} data-reveal style={`--d:${i * 100}ms`} class="lift group flex flex-col rounded-2xl border border-line bg-surface p-6 transition hover:border-brand-500">
           <h3 class="text-lg font-bold text-ink">{s.title}</h3>
           <p class="mt-2 flex-1 leading-relaxed text-ink-soft">{s.body}</p>
-          <p class="mt-5 text-sm font-semibold text-brand-600 dark:text-brand-300">{s.plan === 'ke-toan-dich-vu' ? 'Xem giá' : `Gói ${s.planName}`} <span class="inline-block transition group-hover:translate-x-1">→</span></p>
+          <p class="mt-5 text-sm font-semibold text-brand-600 dark:text-brand-300">{!SALES_OPEN ? (s.plan === 'ke-toan-dich-vu' ? 'Xem chi tiết' : 'Xem tính năng') : s.plan === 'ke-toan-dich-vu' ? 'Xem giá' : `Gói ${s.planName}`} <span class="inline-block transition group-hover:translate-x-1">→</span></p>
         </a>
       ))}
     </div>
@@ -347,8 +347,13 @@ const migrate = [
     </div>
   </Section>
 
-  <!-- Bảng giá -->
-  <Section id="bang-gia" eyebrow="Bảng giá" title="Giá năm, cho một công ty" lead={`Dùng thử ${TRIAL_DAYS} ngày đủ tính năng rồi mới chọn gói. Giá chưa gồm thuế GTGT.`} class="bg-surface">
+  <!-- Bảng giá; chưa mở bán thì chỉ còn khối ưu đãi -->
+  {!SALES_OPEN && (
+    <Section id="uu-dai" eyebrow="Ưu đãi" title="Ưu đãi cho khách hàng mới" class="bg-surface">
+      <Offers />
+    </Section>
+  )}
+  {SALES_OPEN && <Section id="bang-gia" eyebrow="Bảng giá" title="Giá năm, cho một công ty" lead={`Dùng thử ${TRIAL_DAYS} ngày đủ tính năng rồi mới chọn gói. Giá chưa gồm thuế GTGT.`} class="bg-surface">
     <PricingCards placement="home-pricing" />
     <div data-reveal class="mt-12 rounded-2xl border border-line bg-canvas p-6">
       <h3 class="text-center font-bold text-ink">Gói nào cũng có</h3>
@@ -359,7 +364,7 @@ const migrate = [
     </div>
     <h3 class="mt-14 text-center text-xl font-bold text-ink">Ưu đãi cho khách hàng mới</h3>
     <div class="mt-6"><Offers /></div>
-  </Section>
+  </Section>}
 
   <!-- Dịch vụ theo yêu cầu -->
   <Section id="dich-vu" eyebrow="Dịch vụ" title="Cần làm khác đi? Chúng tôi làm theo yêu cầu" lead="Chỉnh mẫu và cách tính theo công ty bạn, thêm chức năng riêng, nối với phần mềm đang dùng. Khảo sát và báo giá miễn phí.">
@@ -399,7 +404,7 @@ const migrate = [
   <section class="px-4 py-16 sm:py-20">
     <div data-reveal="zoom" class="relative mx-auto max-w-4xl overflow-hidden rounded-3xl bg-brand-600 px-6 py-12 text-center text-white sm:px-12">
       <h2 class="text-2xl font-bold sm:text-3xl">Bắt đầu với dữ liệu của chính công ty bạn</h2>
-      <p class="mx-auto mt-3 max-w-xl text-brand-100">{TRIAL_DAYS} ngày đủ tính năng, không cần thẻ. Mua gói thì giữ nguyên mọi thứ đã nhập.</p>
+      <p class="mx-auto mt-3 max-w-xl text-brand-100">{TRIAL_DAYS} ngày đủ tính năng, không cần thẻ. {SALES_OPEN ? 'Mua gói thì giữ nguyên mọi thứ đã nhập.' : 'Không tự trừ tiền.'}</p>
       <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
         <a href={registerUrl('trial', 'footer-cta')} data-cta="footer-cta" class="flex h-12 items-center justify-center rounded-xl bg-white px-6 font-semibold text-brand-700 transition hover:bg-brand-50">Dùng thử miễn phí</a>
         <a href={DOCS_URL} target="_blank" rel="noopener" class="flex h-12 items-center justify-center rounded-xl border border-white/40 px-6 font-semibold text-white transition hover:bg-white/10">Đọc hướng dẫn sử dụng</a>

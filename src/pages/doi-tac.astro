@@ -1,9 +1,10 @@
 ---
 // Trang cho đối tác: công ty dịch vụ kế toán, đại lý thuế (giá theo SERVICE_FIRM_TIERS), hoa hồng giới thiệu (PARTNER)
 // và trung tâm đào tạo. Chỉ dùng giá, ưu đãi đã có trong pricing.ts; tài khoản học viên chưa chốt thì mời liên hệ.
+// SALES_OPEN false thì ẩn bảng giá kế toán dịch vụ và hoa hồng, trang chỉ còn phần mềm, các bước và đào tạo.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Section from '../components/Section.astro';
-import { EARLY_BIRD, PARTNER, PLANS, REFERRAL_MONTHS, REFUND_DAYS, SERVICE_FIRM, SERVICE_FIRM_TIERS, TRIAL_DAYS, formatVnd, tierLabel } from '../data/pricing';
+import { EARLY_BIRD, PARTNER, SALES_OPEN, PLANS, REFERRAL_MONTHS, REFUND_DAYS, SERVICE_FIRM, SERVICE_FIRM_TIERS, TRIAL_DAYS, formatVnd, tierLabel } from '../data/pricing';
 import { SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY, ZALO_CHAT_URL, registerUrl } from '../lib/contact';
 
 const business = PLANS.find((p) => p.id === 'doanh-nghiep')!;
@@ -54,12 +55,14 @@ const schoolPoints = [
 
 const steps = [
   { t: `Dùng thử ${TRIAL_DAYS} ngày`, b: 'Mở tài khoản, tạo vài công ty khách để làm thử. Không cần thẻ.' },
-  { t: 'Báo số công ty', b: 'Nhắn Zalo hoặc gọi, cho biết số công ty và loại hình. Chúng tôi gửi báo giá theo bậc.' },
+  SALES_OPEN
+    ? { t: 'Báo số công ty', b: 'Nhắn Zalo hoặc gọi, cho biết số công ty và loại hình. Chúng tôi gửi báo giá theo bậc.' }
+    : { t: 'Thêm công ty khách', b: 'Tạo các công ty bạn giữ sổ trên cùng tài khoản, chọn đúng chế độ kế toán cho từng công ty.' },
   { t: 'Chuyển dữ liệu', b: 'Hướng dẫn xuất số dư, sổ nhật ký chung từ phần mềm cũ và kiểm tra cùng bạn khi nhập.' },
-  { t: 'Hướng dẫn 1:1', b: 'Trong 30 ngày đầu sau khi mua, hẹn lịch làm cùng nhân viên của bạn qua chia sẻ màn hình.' },
+  { t: 'Hướng dẫn 1:1', b: SALES_OPEN ? 'Trong 30 ngày đầu sau khi mua, hẹn lịch làm cùng nhân viên của bạn qua chia sẻ màn hình.' : 'Hẹn lịch làm cùng nhân viên của bạn qua chia sẻ màn hình.' },
 ];
 
-const faq = [
+const salesFaq = [
   { q: 'Khách của tôi có cần tự mua gói không?', a: 'Không. Bạn mua cho mọi công ty bạn giữ sổ trong cùng một đơn, giá mỗi công ty tính theo tổng số công ty của đơn.' },
   { q: 'Giữa năm có thêm khách thì sao?', a: 'Công ty thêm vào tính theo số tháng còn lại của năm. Đủ số công ty của bậc sau thì cả đơn sang giá bậc sau từ kỳ gia hạn.' },
   { q: 'Khách làm sản xuất, xây lắp thì dùng gói nào?', a: `Công ty đó dùng gói Chuyên nghiệp, giảm ${SERVICE_FIRM.proPercent}% giá gói cho đơn của kế toán dịch vụ.` },
@@ -67,26 +70,31 @@ const faq = [
   { q: 'Giới thiệu khách tự mua thì được gì?', a: `Đăng ký làm đối tác thì nhận ${PARTNER.firstPercent}% số tiền năm đầu và ${PARTNER.renewPercent}% mỗi lần khách gia hạn. Chưa ký thỏa thuận đối tác thì công ty bạn được cộng ${REFERRAL_MONTHS} tháng cho mỗi doanh nghiệp được duyệt hồ sơ. Không giới hạn số khách giới thiệu.` },
   { q: 'Khách tôi giữ sổ có tính hoa hồng không?', a: 'Không. Công ty nằm trong đơn kế toán dịch vụ của bạn đã hưởng giá theo số công ty. Hoa hồng dành cho khách tự mua gói và tự làm sổ.' },
 ];
+const faq = SALES_OPEN ? salesFaq : [
+  { q: 'Khách làm sản xuất, xây lắp thì dùng gói nào?', a: 'Công ty đó dùng gói Chuyên nghiệp, có giá thành sản xuất theo lệnh và giá thành theo công trình, hạng mục.' },
+  { q: 'Giới thiệu khách thì được gì?', a: `Công ty bạn được cộng ${REFERRAL_MONTHS} tháng cho mỗi doanh nghiệp đăng ký bằng mã giới thiệu và được duyệt hồ sơ. Không giới hạn số khách giới thiệu.` },
+];
 ---
 <BaseLayout
   title="Đối tác: kế toán dịch vụ, đào tạo"
-  description={`FlexaBooks cho công ty dịch vụ kế toán, đại lý thuế: một tài khoản giữ sổ nhiều công ty, từ ${SERVICE_FIRM.fromCompany} công ty giá chỉ từ ${formatVnd(lowest)} mỗi công ty một năm. Giới thiệu khách nhận hoa hồng ${PARTNER.firstPercent}% năm đầu, ${PARTNER.renewPercent}% mỗi lần gia hạn.`}
+  description={!SALES_OPEN ? 'FlexaBooks cho công ty dịch vụ kế toán, đại lý thuế: một tài khoản giữ sổ nhiều công ty, sổ sách từng công ty tách riêng. Trung tâm đào tạo dùng phần mềm cho giờ thực hành.' : `FlexaBooks cho công ty dịch vụ kế toán, đại lý thuế: một tài khoản giữ sổ nhiều công ty, từ ${SERVICE_FIRM.fromCompany} công ty giá chỉ từ ${formatVnd(lowest)} mỗi công ty một năm. Giới thiệu khách nhận hoa hồng ${PARTNER.firstPercent}% năm đầu, ${PARTNER.renewPercent}% mỗi lần gia hạn.`}
 >
   <section class="px-4 pb-6 pt-14 sm:pt-20">
     <div data-reveal class="mx-auto max-w-3xl text-center">
       <p class="text-sm font-semibold uppercase tracking-wider text-accent">Đối tác</p>
       <h1 class="mt-2 text-3xl font-bold tracking-tight text-ink sm:text-4xl">Cho đơn vị giữ sổ nhiều công ty</h1>
       <p class="mt-4 text-base leading-relaxed text-ink-soft sm:text-lg">
-        Công ty dịch vụ kế toán, đại lý thuế làm mọi khách trên một tài khoản FlexaBooks. Từ {SERVICE_FIRM.fromCompany} công ty,
-        mỗi công ty chỉ từ {formatVnd(lowest)} một năm, đủ tính năng gói Doanh nghiệp.
+        Công ty dịch vụ kế toán, đại lý thuế làm mọi khách trên một tài khoản FlexaBooks.{' '}
+        {SALES_OPEN ? `Từ ${SERVICE_FIRM.fromCompany} công ty, mỗi công ty chỉ từ ${formatVnd(lowest)} một năm, đủ tính năng gói Doanh nghiệp.` : 'Sổ sách từng công ty tách riêng, chuyển công ty một lần bấm.'}
       </p>
       <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
         <a href={registerUrl('ke-toan-dich-vu', 'doi-tac-hero')} data-cta="doi-tac-hero" class="flex h-12 items-center justify-center rounded-xl bg-brand-500 px-6 font-semibold text-white transition hover:bg-brand-600">Dùng thử {TRIAL_DAYS} ngày</a>
-        <a href={ZALO_CHAT_URL} target="_blank" rel="noopener" data-cta="doi-tac-hero-zalo" class="flex h-12 items-center justify-center rounded-xl border border-line px-6 font-semibold text-ink transition hover:bg-surface">Nhắn Zalo để nhận báo giá</a>
+        <a href={ZALO_CHAT_URL} target="_blank" rel="noopener" data-cta="doi-tac-hero-zalo" class="flex h-12 items-center justify-center rounded-xl border border-line px-6 font-semibold text-ink transition hover:bg-surface">{SALES_OPEN ? 'Nhắn Zalo để nhận báo giá' : 'Nhắn Zalo hỏi thêm'}</a>
       </div>
     </div>
   </section>
 
+  {SALES_OPEN && (<Fragment>
   <Section id="ke-toan-dich-vu" eyebrow="Kế toán dịch vụ" title="Giá theo tổng số công ty của đơn" lead={`Giá mỗi công ty, mỗi năm, chưa gồm thuế GTGT. Mua lẻ một công ty gói Doanh nghiệp là ${formatVnd(business.pricePerYear)}.`} class="bg-surface">
     <div class="mx-auto grid max-w-3xl gap-4 sm:grid-cols-3">
       {SERVICE_FIRM_TIERS.map((t, i) => (
@@ -187,6 +195,7 @@ const faq = [
       <a href={ZALO_CHAT_URL} target="_blank" rel="noopener" data-cta="doi-tac-hoa-hong-zalo" class="inline-flex h-12 items-center justify-center rounded-xl bg-brand-500 px-6 font-semibold text-white transition hover:bg-brand-600">Nhắn Zalo đăng ký làm đối tác</a>
     </div>
   </Section>
+  </Fragment>)}
 
   <Section eyebrow="Phần mềm" title="Làm nhiều khách mà không lẫn sổ" class="bg-surface">
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -242,7 +251,9 @@ const faq = [
   <section class="px-4 py-16 sm:py-20">
     <div data-reveal="zoom" class="mx-auto max-w-4xl rounded-3xl bg-brand-600 px-6 py-12 text-center text-white sm:px-12">
       <h2 class="text-2xl font-bold sm:text-3xl">Nhắn cho chúng tôi để bắt đầu</h2>
-      <p class="mx-auto mt-3 max-w-xl text-brand-100">Kế toán dịch vụ cho biết số công ty và loại hình để nhận báo giá. Muốn làm đối tác giới thiệu thì nhắn để nhận thỏa thuận đối tác. Trung tâm đào tạo cho biết số học viên, thời gian khóa học.</p>
+      <p class="mx-auto mt-3 max-w-xl text-brand-100">{SALES_OPEN
+        ? 'Kế toán dịch vụ cho biết số công ty và loại hình để nhận báo giá. Muốn làm đối tác giới thiệu thì nhắn để nhận thỏa thuận đối tác. Trung tâm đào tạo cho biết số học viên, thời gian khóa học.'
+        : 'Kế toán dịch vụ cho biết số công ty và loại hình để chúng tôi hướng dẫn chuyển sang. Trung tâm đào tạo cho biết số học viên, thời gian khóa học.'}</p>
       <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
         <a href={ZALO_CHAT_URL} target="_blank" rel="noopener" data-cta="doi-tac-footer-zalo" class="flex h-12 items-center justify-center rounded-xl bg-white px-6 font-semibold text-brand-700 transition hover:bg-brand-50">Nhắn Zalo</a>
         <a href={`tel:${SUPPORT_PHONE}`} data-cta="doi-tac-footer-phone" class="flex h-12 items-center justify-center rounded-xl border border-white/40 px-6 font-semibold text-white transition hover:bg-white/10">Gọi {SUPPORT_PHONE_DISPLAY}</a>
@@ -251,7 +262,7 @@ const faq = [
   </section>
 </BaseLayout>
 
-<script define:vars={{ tiers: SERVICE_FIRM_TIERS, single: business.pricePerYear, min: SERVICE_FIRM.fromCompany }}>
+{SALES_OPEN && <script define:vars={{ tiers: SERVICE_FIRM_TIERS, single: business.pricePerYear, min: SERVICE_FIRM.fromCompany }}>
   const input = document.getElementById('so-cong-ty');
   const out = document.getElementById('ket-qua');
   const vnd = (n) => n.toLocaleString('vi-VN') + 'đ';
@@ -264,4 +275,4 @@ const faq = [
   }
   input.addEventListener('input', update);
   update();
-</script>
+</script>}

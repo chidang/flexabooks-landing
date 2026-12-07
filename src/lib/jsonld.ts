@@ -1,5 +1,5 @@
 import { FAQ } from '../data/faq';
-import { PLANS } from '../data/pricing';
+import { PLANS, SALES_OPEN } from '../data/pricing';
 
 export function softwareJsonLd(site: URL) {
   return {
@@ -11,14 +11,15 @@ export function softwareJsonLd(site: URL) {
     operatingSystem: 'Web',
     inLanguage: 'vi',
     url: site.toString(),
-    offers: PLANS.map((p) => ({
+    // Chưa mở bán thì không khai giá cho máy tìm kiếm.
+    ...(SALES_OPEN && { offers: PLANS.map((p) => ({
       '@type': 'Offer',
       name: p.name,
       price: p.pricePerYear,
       priceCurrency: 'VND',
       priceSpecification: { '@type': 'UnitPriceSpecification', price: p.pricePerYear, priceCurrency: 'VND', unitText: 'năm', valueAddedTaxIncluded: false },
       url: new URL('/bang-gia/', site).toString(),
-    })),
+    })) }),
   };
 }
 

@@ -1,12 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { EARLY_BIRD, FREE_YEAR, PARTNER, REFERRAL_MONTHS, REFUND_DAYS, SERVICE_FIRM, SERVICE_FIRM_TIERS, TERMS, TRIAL_DAYS, formatVnd, tierLabel } from '../data/pricing';
+import { EARLY_BIRD, FREE_YEAR, SALES_OPEN, PARTNER, REFERRAL_MONTHS, REFUND_DAYS, SERVICE_FIRM, SERVICE_FIRM_TIERS, TERMS, TRIAL_DAYS, formatVnd, tierLabel } from '../data/pricing';
 import { SUPPORT_PHONE_DISPLAY, ZALO_CHAT_URL } from '../lib/contact';
+
+// Đánh số theo các mục đang hiện (chưa mở bán thì ẩn các mục về giá, thanh toán).
+let section = 0;
+const no = () => ++section;
 ---
-<BaseLayout title="Điều kiện ưu đãi · FlexaBooks" description="Điều kiện áp dụng của miễn phí 1 năm cho 100 doanh nghiệp đầu tiên, dùng thử, giảm giá năm đầu, mua nhiều năm, giới thiệu, kế toán dịch vụ và hoàn tiền của FlexaBooks.">
+<BaseLayout title="Điều kiện ưu đãi · FlexaBooks" description={SALES_OPEN ? "Điều kiện áp dụng của miễn phí 1 năm cho 100 doanh nghiệp đầu tiên, dùng thử, giảm giá năm đầu, mua nhiều năm, giới thiệu, kế toán dịch vụ và hoàn tiền của FlexaBooks." : "Điều kiện áp dụng của miễn phí 1 năm cho 100 doanh nghiệp đầu tiên, dùng thử, giới thiệu khách hàng và chuyển dữ liệu của FlexaBooks."}>
   <article class="prose mx-auto max-w-3xl px-4 py-14">
     <h1 class="text-3xl font-bold tracking-tight text-ink">Điều kiện ưu đãi</h1>
-    <p>Áp dụng cho khách mua gói FlexaBooks trực tiếp. Giá và ưu đãi tính cho một công ty (một mã số thuế), chưa gồm thuế GTGT. Mỗi đơn hàng chọn được nhiều ưu đãi trừ khi mục dưới đây ghi khác.</p>
+    {SALES_OPEN ? <p>Áp dụng cho khách mua gói FlexaBooks trực tiếp. Giá và ưu đãi tính cho một công ty (một mã số thuế), chưa gồm thuế GTGT. Mỗi đơn hàng chọn được nhiều ưu đãi trừ khi mục dưới đây ghi khác.</p> : <p>Ưu đãi tính cho một công ty (một mã số thuế).</p>}
 
     {FREE_YEAR.open && (
       <Fragment>
@@ -14,73 +18,81 @@ import { SUPPORT_PHONE_DISPLAY, ZALO_CHAT_URL } from '../lib/contact';
         <ul>
           <li>Áp dụng cho {FREE_YEAR.slots} doanh nghiệp đầu tiên đăng ký và được duyệt hồ sơ (sau khi chúng tôi gọi điện xác minh), tính theo thứ tự duyệt. Hồ sơ bị từ chối thì không tính suất.</li>
           <li>Chọn gói nào cũng được: Hộ &amp; Siêu nhỏ, Doanh nghiệp hoặc Chuyên nghiệp. Dùng miễn phí {FREE_YEAR.months} tháng tính từ ngày hồ sơ được duyệt, không cần thẻ, không tự trừ tiền khi hết hạn.</li>
-          <li>Mỗi mã số thuế nhận một lần. Không cộng với giảm {EARLY_BIRD.percent}% năm đầu; hết {FREE_YEAR.months} tháng thì gia hạn theo giá thường.</li>
-          <li>Đủ {FREE_YEAR.slots} suất thì chương trình dừng và trang này được cập nhật. Doanh nghiệp đăng ký sau vẫn được dùng thử {TRIAL_DAYS} ngày và giảm {EARLY_BIRD.percent}% năm đầu như dưới đây.</li>
+          {SALES_OPEN
+            ? <li>Mỗi mã số thuế nhận một lần. Không cộng với giảm {EARLY_BIRD.percent}% năm đầu; hết {FREE_YEAR.months} tháng thì gia hạn theo giá thường.</li>
+            : <li>Mỗi mã số thuế nhận một lần.</li>}
+          <li>Đủ {FREE_YEAR.slots} suất thì chương trình dừng và trang này được cập nhật. Doanh nghiệp đăng ký sau vẫn được dùng thử {TRIAL_DAYS} ngày{SALES_OPEN && ` và giảm ${EARLY_BIRD.percent}% năm đầu`} như dưới đây.</li>
         </ul>
       </Fragment>
     )}
 
-    <h2>1. Dùng thử {TRIAL_DAYS} ngày</h2>
+    <h2>{no()}. Dùng thử {TRIAL_DAYS} ngày</h2>
     <ul>
       <li>Dùng đủ tính năng của gói Chuyên nghiệp trong {TRIAL_DAYS} ngày kể từ ngày công ty được duyệt.</li>
       <li>Không cần thẻ, không tự trừ tiền khi hết hạn.</li>
-      <li>Hết hạn dùng thử mà chưa mua thì dữ liệu được giữ nguyên, bạn vẫn đăng nhập để xem và xuất dữ liệu. Mua gói thì làm tiếp trên chính dữ liệu đó.</li>
+      <li>Hết hạn dùng thử mà chưa mua thì dữ liệu được giữ nguyên, bạn vẫn đăng nhập để xem và xuất dữ liệu.{SALES_OPEN && ' Mua gói thì làm tiếp trên chính dữ liệu đó.'}</li>
       <li>Mỗi mã số thuế được dùng thử một lần.</li>
     </ul>
 
-    <h2>2. Giảm {EARLY_BIRD.percent}% năm đầu</h2>
+    {SALES_OPEN && (<Fragment>
+    <h2>{no()}. Giảm {EARLY_BIRD.percent}% năm đầu</h2>
     <ul>
       <li>Áp dụng cho đơn mua gói đầu tiên thanh toán trước hết ngày {EARLY_BIRD.deadline}.</li>
       <li>Giảm trên giá của năm thứ nhất; mua nhiều năm thì các năm sau tính giá thường.</li>
       <li>Không cộng với giảm giá của kế toán dịch vụ cho cùng một công ty.</li>
     </ul>
 
-    <h2>3. Mua nhiều năm</h2>
+    <h2>{no()}. Mua nhiều năm</h2>
     <ul>
       {TERMS.filter((t) => t.bonusMonths > 0).map((t) => (
         <li>Trả trước {t.years} năm được dùng thêm {t.bonusMonths} tháng, tổng {t.years * 12 + t.bonusMonths} tháng.</li>
       ))}
       <li>Giá các năm đã trả được giữ nguyên dù bảng giá về sau tăng.</li>
     </ul>
+    </Fragment>)}
 
-    <h2>4. Giới thiệu khách hàng</h2>
+    <h2>{no()}. Giới thiệu khách hàng</h2>
     <ul>
       <li>Mỗi công ty có một mã giới thiệu 8 ký tự, xem ở màn Giới thiệu trong phần mềm, kèm link đăng ký có sẵn mã.</li>
       <li>Doanh nghiệp được giới thiệu nhập mã khi đăng ký và khai công ty. Mã không gắn thêm được sau khi hồ sơ đã duyệt.</li>
       <li>Hồ sơ của doanh nghiệp được giới thiệu được duyệt (sau khi chúng tôi gọi điện xác minh) thì công ty bạn được cộng {REFERRAL_MONTHS} tháng vào hạn dùng cho mỗi doanh nghiệp. Hồ sơ bị từ chối thì không tính.</li>
       <li>Không giới hạn số lần giới thiệu. Thể lệ đầy đủ, gồm các trường hợp gian lận, ở mục Dùng thử và chương trình giới thiệu của Điều khoản sử dụng.</li>
-      <li>Đối tác đã ký thỏa thuận đối tác thì nhận hoa hồng thay cho {REFERRAL_MONTHS} tháng: {PARTNER.firstPercent}% số tiền khách trả cho năm đầu và {PARTNER.renewPercent}% mỗi năm khách gia hạn, tính sau ưu đãi, chưa gồm thuế GTGT.</li>
-      <li>Hoa hồng chuyển khoản trong tháng kế tiếp, sau khi đơn qua {REFUND_DAYS} ngày hoàn tiền. Không áp dụng cho đơn kế toán dịch vụ và công ty của chính đối tác. Chi tiết ở trang <a href="/doi-tac/#hoa-hong">Đối tác</a>.</li>
+      {SALES_OPEN && (<Fragment><li>Đối tác đã ký thỏa thuận đối tác thì nhận hoa hồng thay cho {REFERRAL_MONTHS} tháng: {PARTNER.firstPercent}% số tiền khách trả cho năm đầu và {PARTNER.renewPercent}% mỗi năm khách gia hạn, tính sau ưu đãi, chưa gồm thuế GTGT.</li>
+      <li>Hoa hồng chuyển khoản trong tháng kế tiếp, sau khi đơn qua {REFUND_DAYS} ngày hoàn tiền. Không áp dụng cho đơn kế toán dịch vụ và công ty của chính đối tác. Chi tiết ở trang <a href="/doi-tac/#hoa-hong">Đối tác</a>.</li></Fragment>)}
     </ul>
 
-    <h2>5. Kế toán dịch vụ</h2>
+    {SALES_OPEN && (<Fragment>
+    <h2>{no()}. Kế toán dịch vụ</h2>
     <ul>
       <li>Áp dụng khi một tài khoản giữ sổ cho nhiều công ty và các công ty mua gói qua cùng một đơn vị.</li>
       <li>Đơn từ {SERVICE_FIRM.fromCompany} công ty trở lên tính giá mỗi công ty theo tổng số công ty của đơn: {SERVICE_FIRM_TIERS.map((t) => `${tierLabel(t).toLowerCase()} giá ${formatVnd(t.pricePerYear)}`).join('; ')} (mỗi công ty, mỗi năm).</li>
       <li>Mỗi công ty dùng đủ tính năng gói Doanh nghiệp. Công ty cần gói Chuyên nghiệp thì giảm {SERVICE_FIRM.proPercent}% giá gói đó.</li>
       <li>Thêm công ty giữa năm tính theo số tháng còn lại. Đủ số công ty của bậc sau thì cả đơn sang giá bậc sau từ kỳ gia hạn.</li>
     </ul>
+    </Fragment>)}
 
-    <h2>6. Chuyển dữ liệu từ phần mềm cũ</h2>
+    <h2>{no()}. Chuyển dữ liệu từ phần mềm cũ</h2>
     <ul>
       <li>Gói Doanh nghiệp: chúng tôi hướng dẫn xuất bảng số dư, sổ nhật ký chung và kiểm tra cùng bạn khi nhập.</li>
       <li>Gói Chuyên nghiệp: bạn gửi tệp, chúng tôi nhập và đối chiếu số dư hộ bạn.</li>
       <li>Phạm vi là dữ liệu của năm đang làm và số dư đầu năm đó.</li>
     </ul>
 
-    <h2>7. Hướng dẫn 1:1 trong 30 ngày đầu</h2>
+    {SALES_OPEN && (<Fragment>
+    <h2>{no()}. Hướng dẫn 1:1 trong 30 ngày đầu</h2>
     <ul>
       <li>Áp dụng cho mọi gói, tính từ ngày thanh toán lần đầu.</li>
       <li>Hẹn lịch qua Zalo hoặc điện thoại, mỗi buổi chia sẻ màn hình với người phụ trách của chúng tôi để làm cùng bạn: khai báo danh mục, số dư đầu kỳ, lập chứng từ, in sổ, lập báo cáo.</li>
       <li>Nội dung là cách dùng phần mềm; phần mềm không thay bạn kiểm số liệu, sổ, tờ khai trước khi nộp.</li>
     </ul>
 
-    <h2>8. Hoàn tiền</h2>
+    <h2>{no()}. Hoàn tiền</h2>
     <ul>
       <li>Trong {REFUND_DAYS} ngày kể từ ngày thanh toán lần đầu, bạn báo không muốn dùng tiếp thì được hoàn lại số tiền đã trả cho gói.</li>
       <li>Phí Trợ lý AI đã dùng không hoàn lại, như Điều khoản sử dụng.</li>
       <li>Áp dụng một lần cho mỗi mã số thuế.</li>
     </ul>
+    </Fragment>)}
 
     <h2>Liên hệ</h2>
     <p>Hỏi về ưu đãi: gọi <strong>{SUPPORT_PHONE_DISPLAY}</strong> hoặc nhắn <a href={ZALO_CHAT_URL} target="_blank" rel="noopener">Zalo</a>.</p>

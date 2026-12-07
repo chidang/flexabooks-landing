@@ -26,6 +26,12 @@ export interface Plan {
 
 export const TRIAL_DAYS = 30;
 
+// Chưa khai báo kinh doanh phần mềm (người dùng chốt 2026-12-07) nên trang không được hiện giá hay mời mua: false thì
+// /bang-gia chuyển về trang chủ, menu bỏ Bảng giá, và mọi số tiền, giảm giá, mua nhiều năm, hoàn tiền, giá kế toán
+// dịch vụ, hoa hồng đối tác, giá trong JSON-LD đều ẩn. Còn lại dùng thử, miễn phí 12 tháng, giới thiệu cộng tháng.
+// Khai báo xong thì đặt true, mọi thứ hiện lại như cũ (nhớ bỏ dòng /bang-gia trong public/_redirects).
+export const SALES_OPEN = false;
+
 export const PLANS: Plan[] = [
   {
     id: 'ho-sieu-nho',
@@ -128,16 +134,17 @@ export const REFUND_DAYS = 30;
 export const AFTER_EXPIRY = { graceDays: 90, freeMonths: 12 };
 export const AFTER_EXPIRY_NOTE = `Hết hạn mà chưa gia hạn: dữ liệu không bị xóa, sổ vẫn xem, in, xuất Excel miễn phí ${AFTER_EXPIRY.freeMonths} tháng. Sau đó mua gói Lưu trữ để xem tiếp, hoặc tải toàn bộ dữ liệu về máy.`;
 
-export const OFFERS = [
-  { title: `Dùng thử ${TRIAL_DAYS} ngày`, body: 'Đủ tính năng của gói Chuyên nghiệp, không cần thẻ. Mua gói thì giữ nguyên dữ liệu đã nhập.' },
-  { title: '0đ phí khởi tạo', body: 'Không thu phí cài đặt, phí mở tài khoản hay phí khai báo ban đầu.' },
-  { title: `Giảm ${EARLY_BIRD.percent}% năm đầu`, body: `Cho khách đăng ký và mua gói trước ngày ${EARLY_BIRD.deadline}.` },
-  { title: 'Mua dài, tặng thêm tháng', body: 'Mua 2 năm tặng 3 tháng, mua 3 năm tặng 6 tháng.' },
+const ALL_OFFERS = [
+  { title: `Dùng thử ${TRIAL_DAYS} ngày`, body: SALES_OPEN ? 'Đủ tính năng của gói Chuyên nghiệp, không cần thẻ. Mua gói thì giữ nguyên dữ liệu đã nhập.' : 'Đủ tính năng của gói Chuyên nghiệp, không cần thẻ, không tự trừ tiền.' },
+  { title: '0đ phí khởi tạo', body: 'Không thu phí cài đặt, phí mở tài khoản hay phí khai báo ban đầu.', sales: true },
+  { title: `Giảm ${EARLY_BIRD.percent}% năm đầu`, body: `Cho khách đăng ký và mua gói trước ngày ${EARLY_BIRD.deadline}.`, sales: true },
+  { title: 'Mua dài, tặng thêm tháng', body: 'Mua 2 năm tặng 3 tháng, mua 3 năm tặng 6 tháng.', sales: true },
   { title: `Giới thiệu được ${REFERRAL_MONTHS} tháng`, body: `Doanh nghiệp đăng ký bằng mã giới thiệu của công ty bạn và được duyệt hồ sơ thì công ty bạn được thêm ${REFERRAL_MONTHS} tháng.` },
-  { title: 'Giá riêng cho kế toán dịch vụ', body: `Từ ${SERVICE_FIRM.fromCompany} công ty, mỗi công ty chỉ từ ${(SERVICE_FIRM_TIERS[SERVICE_FIRM_TIERS.length - 1].pricePerYear).toLocaleString('vi-VN')}đ một năm, đủ tính năng gói Doanh nghiệp.` },
+  { title: 'Giá riêng cho kế toán dịch vụ', body: `Từ ${SERVICE_FIRM.fromCompany} công ty, mỗi công ty chỉ từ ${(SERVICE_FIRM_TIERS[SERVICE_FIRM_TIERS.length - 1].pricePerYear).toLocaleString('vi-VN')}đ một năm, đủ tính năng gói Doanh nghiệp.`, sales: true },
   { title: 'Chuyển dữ liệu miễn phí', body: 'Gói Doanh nghiệp trở lên: mang số dư và sổ nhật ký chung từ phần mềm cũ sang.' },
-  { title: `Hoàn tiền trong ${REFUND_DAYS} ngày`, body: `Không hài lòng trong ${REFUND_DAYS} ngày đầu sau khi mua thì hoàn lại tiền.` },
+  { title: `Hoàn tiền trong ${REFUND_DAYS} ngày`, body: `Không hài lòng trong ${REFUND_DAYS} ngày đầu sau khi mua thì hoàn lại tiền.`, sales: true },
 ];
+export const OFFERS = ALL_OFFERS.filter((o) => SALES_OPEN || !o.sales);
 
 /** null → "Không giới hạn". */
 export const formatUsers = (n: number | null) => (n === null ? 'Không giới hạn' : String(n));

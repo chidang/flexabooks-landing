@@ -1,13 +1,17 @@
-import { AFTER_EXPIRY, EARLY_BIRD, REFUND_DAYS, SERVICE_FIRM_TIERS, TRIAL_DAYS, formatVnd } from './pricing';
+import { AFTER_EXPIRY, EARLY_BIRD, REFUND_DAYS, SALES_OPEN, SERVICE_FIRM_TIERS, TRIAL_DAYS, formatVnd } from './pricing';
 
-export const FAQ = [
+// `sales: true` là câu nói về giá, thanh toán: ẩn khi SALES_OPEN là false.
+const ALL_FAQ: { q: string; a: string; sales?: boolean }[] = [
   {
     q: `Hết ${TRIAL_DAYS} ngày dùng thử thì sao?`,
-    a: `Dữ liệu bạn đã nhập vẫn còn nguyên. Bạn chọn gói và thanh toán để dùng tiếp; chưa mua thì tài khoản tạm dừng ghi sổ, không bị xóa. Dùng thử không cần thẻ nên không có khoản trừ tiền tự động.`,
+    a: SALES_OPEN
+      ? `Dữ liệu bạn đã nhập vẫn còn nguyên. Bạn chọn gói và thanh toán để dùng tiếp; chưa mua thì tài khoản tạm dừng ghi sổ, không bị xóa. Dùng thử không cần thẻ nên không có khoản trừ tiền tự động.`
+      : 'Dữ liệu bạn đã nhập vẫn còn nguyên, bạn vẫn đăng nhập để xem và xuất dữ liệu. Dùng thử không cần thẻ nên không có khoản trừ tiền tự động.',
   },
   {
     q: 'Hết hạn gói mà chưa gia hạn thì dữ liệu ra sao?',
     a: `Dữ liệu không bị xóa. Trong ${AFTER_EXPIRY.graceDays} ngày sau ngày hết hạn, bạn vẫn ghi, sửa được chứng từ thuộc thời gian đã trả phí để chốt sổ; Trợ lý AI tạm tắt. Sổ sách, báo cáo vẫn xem, in, xuất Excel miễn phí ${AFTER_EXPIRY.freeMonths} tháng kể từ ngày hết hạn, và bạn tải được toàn bộ dữ liệu về máy. Hết ${AFTER_EXPIRY.freeMonths} tháng đó, muốn xem tiếp trên phần mềm thì mua gói Lưu trữ. Gia hạn lúc nào cũng làm tiếp trên chính dữ liệu cũ.`,
+    sales: true,
   },
   {
     q: 'Phần mềm theo chế độ kế toán nào?',
@@ -39,19 +43,23 @@ export const FAQ = [
   },
   {
     q: 'Dùng hết hạn mức token trong tháng thì sao?',
-    a: 'Phần mềm kế toán vẫn chạy đủ. Trợ lý tạm dừng tới đầu tháng sau, hoặc bạn mua thêm token.',
+    a: SALES_OPEN ? 'Phần mềm kế toán vẫn chạy đủ. Trợ lý tạm dừng tới đầu tháng sau, hoặc bạn mua thêm token.' : 'Phần mềm kế toán vẫn chạy đủ. Trợ lý tạm dừng tới đầu tháng sau.',
   },
   {
     q: 'Có xuất hóa đơn GTGT cho phí phần mềm không?',
     a: 'Có. Giá trên trang chưa gồm thuế GTGT; chúng tôi xuất hóa đơn điện tử cho mỗi lần thanh toán.',
+    sales: true,
   },
   {
     q: 'Đổi gói giữa năm được không?',
     a: 'Được. Nâng gói thì trả phần chênh lệch cho số tháng còn lại. Hạ gói áp dụng từ kỳ gia hạn sau.',
+    sales: true,
   },
   {
-    q: 'Tôi làm kế toán dịch vụ cho nhiều công ty thì tính giá thế nào?',
-    a: `Một tài khoản đăng nhập dùng được cho mọi công ty bạn giữ sổ. Trang Công ty của tôi liệt kê các công ty, tìm được theo tên hoặc mã số thuế, bấm một lần là chuyển sang công ty khác. Từ ${SERVICE_FIRM_TIERS[0].from} công ty trở lên có giá riêng: ${formatVnd(SERVICE_FIRM_TIERS[0].pricePerYear)} mỗi công ty một năm, từ ${SERVICE_FIRM_TIERS[1].from} công ty là ${formatVnd(SERVICE_FIRM_TIERS[1].pricePerYear)}, từ ${SERVICE_FIRM_TIERS[2].from} công ty là ${formatVnd(SERVICE_FIRM_TIERS[2].pricePerYear)}, mỗi công ty đủ tính năng gói Doanh nghiệp. Chi tiết ở mục Kế toán dịch vụ của trang Bảng giá.`,
+    q: SALES_OPEN ? 'Tôi làm kế toán dịch vụ cho nhiều công ty thì tính giá thế nào?' : 'Tôi làm kế toán dịch vụ cho nhiều công ty thì dùng thế nào?',
+    a: !SALES_OPEN
+      ? 'Một tài khoản đăng nhập dùng được cho mọi công ty bạn giữ sổ. Trang Công ty của tôi liệt kê các công ty, tìm được theo tên hoặc mã số thuế, bấm một lần là chuyển sang công ty khác. Chi tiết ở trang Đối tác.'
+      : `Một tài khoản đăng nhập dùng được cho mọi công ty bạn giữ sổ. Trang Công ty của tôi liệt kê các công ty, tìm được theo tên hoặc mã số thuế, bấm một lần là chuyển sang công ty khác. Từ ${SERVICE_FIRM_TIERS[0].from} công ty trở lên có giá riêng: ${formatVnd(SERVICE_FIRM_TIERS[0].pricePerYear)} mỗi công ty một năm, từ ${SERVICE_FIRM_TIERS[1].from} công ty là ${formatVnd(SERVICE_FIRM_TIERS[1].pricePerYear)}, từ ${SERVICE_FIRM_TIERS[2].from} công ty là ${formatVnd(SERVICE_FIRM_TIERS[2].pricePerYear)}, mỗi công ty đủ tính năng gói Doanh nghiệp. Chi tiết ở mục Kế toán dịch vụ của trang Bảng giá.`,
   },
   {
     q: 'Công ty tôi có mẫu chứng từ, báo cáo riêng, hoặc cần nối với phần mềm đang dùng thì sao?',
@@ -60,5 +68,8 @@ export const FAQ = [
   {
     q: 'Hoàn tiền thế nào?',
     a: `Trong ${REFUND_DAYS} ngày đầu sau khi mua gói lần đầu, bạn báo không muốn dùng tiếp thì chúng tôi hoàn lại số tiền đã trả. Ưu đãi giảm ${EARLY_BIRD.percent}% năm đầu vẫn được hoàn theo số tiền thực trả.`,
+    sales: true,
   },
 ];
+
+export const FAQ = ALL_FAQ.filter((f) => SALES_OPEN || !f.sales);

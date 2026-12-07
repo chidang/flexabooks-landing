@@ -4,8 +4,11 @@ import Section from '../components/Section.astro';
 import PricingCards from '../components/PricingCards.astro';
 import Offers from '../components/Offers.astro';
 import Faq from '../components/Faq.astro';
-import { AFTER_EXPIRY_NOTE, ALL_PLANS_INCLUDE, PLANS, SERVICE_FIRM, SERVICE_FIRM_TIERS, TRIAL_DAYS, formatTokens, formatUsers, formatVnd, tierLabel } from '../data/pricing';
+import { SALES_OPEN, AFTER_EXPIRY_NOTE, ALL_PLANS_INCLUDE, PLANS, SERVICE_FIRM, SERVICE_FIRM_TIERS, TRIAL_DAYS, formatTokens, formatUsers, formatVnd, tierLabel } from '../data/pricing';
 import { faqJsonLd, softwareJsonLd } from '../lib/jsonld';
+
+// Chưa mở bán: trang không dựng nội dung giá, chỉ chuyển về trang chủ (public/_redirects cũng chuyển ở tầng máy chủ).
+if (!SALES_OPEN) return Astro.redirect('/');
 
 const site = Astro.site!;
 const yes = '✓';

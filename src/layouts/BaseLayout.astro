@@ -4,7 +4,7 @@ import Logo from '../components/Logo.astro';
 import ThemeControl from '../components/ThemeControl.astro';
 import FreeYearModal from '../components/FreeYearModal.astro';
 import { DOCS_URL, LOGIN_URL, PRIVACY_URL, SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY, TERMS_URL, ZALO_CHAT_URL, ZALO_GROUP_URL, registerUrl } from '../lib/contact';
-import { TRIAL_DAYS } from '../data/pricing';
+import { SALES_OPEN, TRIAL_DAYS } from '../data/pricing';
 
 // Mã trang của Cloudflare Web Analytics (dash.cloudflare.com > Web Analytics > flexabooks.com). Mã này công khai,
 // nằm sẵn trong HTML. Để trống thì không gắn script đo.
@@ -29,7 +29,7 @@ const THEME_PRELOAD = `(function(){try{var m=localStorage.getItem('flexabooks-th
 const nav = [
   { href: '/#tinh-nang', label: 'Tính năng' },
   { href: '/#tro-ly-ai', label: 'Trợ lý AI' },
-  { href: '/bang-gia/', label: 'Bảng giá' },
+  ...(SALES_OPEN ? [{ href: '/bang-gia/', label: 'Bảng giá' }] : []),
   { href: '/dich-vu/', label: 'Dịch vụ' },
   { href: '/video-huong-dan/', label: 'Video' },
   { href: '/kien-thuc/', label: 'Kiến thức' },
@@ -121,7 +121,7 @@ const nav = [
           <p class="font-semibold text-ink">Sản phẩm</p>
           <ul class="mt-3 space-y-2 text-sm text-ink-soft">
             <li><a class="hover:text-brand-600" href="/#tinh-nang">Tính năng</a></li>
-            <li><a class="hover:text-brand-600" href="/bang-gia/">Bảng giá</a></li>
+            {SALES_OPEN && <li><a class="hover:text-brand-600" href="/bang-gia/">Bảng giá</a></li>}
             <li><a class="hover:text-brand-600" href="/dich-vu/">Dịch vụ theo yêu cầu</a></li>
             <li><a class="hover:text-brand-600" href="/doi-tac/">Đối tác, kế toán dịch vụ</a></li>
             <li><a class="hover:text-brand-600" href="/dieu-kien-uu-dai/">Điều kiện ưu đãi</a></li>
